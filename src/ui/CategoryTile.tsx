@@ -47,7 +47,7 @@ export function CategoryTile({ icon, name, selected, disabled, onPress }: Catego
         </Animated.View>
       </Animated.View>
       <View style={{ alignSelf: 'stretch' }}>
-        <Txt variant="caption" tone={disabled ? 'ink3' : 'ink'} center numberOfLines={2}>{name}</Txt>
+        <Txt variant="caption" tone={disabled ? 'ink3' : 'ink'} center numberOfLines={2} maxFontSizeMultiplier={1.1}>{name}</Txt>
       </View>
     </PressScale>
   );

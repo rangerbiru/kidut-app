@@ -42,7 +42,7 @@ export function Segmented<T extends string>({ options, value, onChange, disabled
             hitSlop={{ top: space.x1, bottom: space.x1 }}
             style={{ flex: 1, minHeight: size.chip, alignItems: 'center', justifyContent: 'center', paddingHorizontal: space.x3 }}
           >
-            <Txt variant="label" tone={o.value === value ? 'ink' : 'ink2'} numberOfLines={1}>{o.label}</Txt>
+            <Txt variant="label" tone={o.value === value ? 'ink' : 'ink2'} numberOfLines={1} maxFontSizeMultiplier={1.1}>{o.label}</Txt>
           </Pressable>
         ))}
       </View>
