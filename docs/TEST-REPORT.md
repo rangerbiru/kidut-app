@@ -11,9 +11,9 @@ Dicek lewat screenshot (`shots/`, tidak di-commit), tema gelap saja:
 - Catat Rp 45.000 → saldo Andi turun, sisa harian berubah, muncul di Riwayat dan Laporan.
 
 ## Belum dicek (jujur)
-- Tema terang, font 130%, layar Dompet/Utang/Setelan anak, alur onboarding asli
+- Layar Dompet/Utang/Setelan anak dan alur onboarding asli di HP (tema terang dan font 130% sudah dicek di Beranda, Tambah, Laporan, Riwayat, Setelan)
 - Server: migrasi, RLS (`supabase/tests/rls.sql` belum dijalankan), sinkron PowerSync, tes dua HP (M1–M15 butuh server)
 - Widget (gambar pratinjau belum dibuat), notifikasi malam, pendengar notifikasi bank
 - Parser bank (14b): diblokir sampai ada sampel notifikasi asli; semua parser mengembalikan null
 - Performa 5000 baris (tombol di Setelan → Pengembang), APK rilis, EAS
-- critique/audit impeccable-review belum dijalankan
+- Critique 30/40 dan audit 16/20 (22 Des 2026), tanpa P0/P1 tersisa; tiga isu P2 dan dua bug font besar sudah diperbaiki, skor belum dihitung ulang

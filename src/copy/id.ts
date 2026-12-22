@@ -19,6 +19,7 @@ export const copy = {
     synced: 'Tersinkron',
     syncing: 'Sedang menyinkron',
     pending: (n: number) => `${n} perubahan menunggu sinyal`,
+    pendingShort: (n: number) => `${n} menunggu`,
   },
   tabs: { home: 'Beranda', report: 'Laporan', shopping: 'Belanja', savings: 'Tabungan' },
   kind: { keluar: 'Keluar', masuk: 'Masuk', pindah: 'Pindah' },

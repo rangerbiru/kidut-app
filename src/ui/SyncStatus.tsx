@@ -32,7 +32,7 @@ export function SyncStatus({ state, compact }: { state: SyncState; compact?: boo
       <Icon name={name} size={iconSize.status} color={colors.ink3} />
       {syncing ? <Animated.View style={[{ width: size.syncDot, height: size.syncDot, borderRadius: radius.full, backgroundColor: colors.lime }, dot]} /> : null}
       {compact ? (
-        state.kind === 'pending' ? <Txt variant="caption" tone="ink3" tabular>{state.count}</Txt> : null
+        state.kind === 'pending' ? <Txt variant="caption" tone="ink3" tabular numberOfLines={1}>{copy.sync.pendingShort(state.count)}</Txt> : null
       ) : (
         <Txt variant="caption" tone="ink3" numberOfLines={1}>{syncText(state)}</Txt>
       )}

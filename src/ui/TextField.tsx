@@ -37,7 +37,7 @@ export function TextField({ label, error, secret, secretLabels, bare, style, edi
           selectionColor={colors.brand}
           onFocus={(e) => { setFocused(true); rest.onFocus?.(e); }}
           onBlur={(e) => { setFocused(false); rest.onBlur?.(e); }}
-          style={[typeScale.body, { flex: 1, minHeight: size.button, paddingHorizontal: space.x3, color: editable ? colors.ink : colors.ink3 }, style]}
+          style={[typeScale.body, { flex: 1, minHeight: bare ? size.touch : size.button, paddingHorizontal: space.x3, color: editable ? colors.ink : colors.ink3 }, style]}
         />
         {secret && secretLabels ? (
           <IconButton icon={shown ? 'EyeSlash' : 'Eye'} accessibilityLabel={shown ? secretLabels.hide : secretLabels.show} onPress={() => setShown((v) => !v)} tone="ink2" />

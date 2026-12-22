@@ -139,7 +139,7 @@ export default function Belanja() {
       )}
       {pending.length ? <SectionTitle>{copy.shopping.pending}</SectionTitle> : null}
       {pending.length ? <Paper>{pending.map(row)}</Paper> : null}
-      <Button variant="ghost" icon="Plus" label={copy.shopping.addItem} onPress={() => setAdding(true)} style={{ alignSelf: 'center', marginTop: space.x2 }} />
+      {items.length ? <Button variant="ghost" icon="Plus" label={copy.shopping.addItem} onPress={() => setAdding(true)} style={{ alignSelf: 'center', marginTop: space.x2 }} /> : null}
       {done.length ? <SectionTitle>{copy.shopping.done}</SectionTitle> : null}
       {done.length ? <Paper>{done.map(row)}</Paper> : null}
 

@@ -77,10 +77,10 @@ export default function Laporan() {
                 <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.x2 }}>
                   <OwnerStamp owner={owner.key} initial={owner.initial} />
                   <Txt style={{ flex: 1 }}>{owner.name}</Txt>
-                  <Txt variant="label" tabular tone="ink2">{`${copy.kind.keluar} ${money(v.out)} · ${copy.report.in} ${money(v.in)}`}</Txt>
                 </View>
+                <Txt variant="caption" tabular tone="ink2">{`${copy.kind.keluar} ${money(v.out)} · ${copy.report.in} ${money(v.in)}`}</Txt>
                 <View style={{ flexDirection: 'row', width: `${(100 * (v.in + v.out)) / ownerTop}%` }}>
-                  <View style={{ flex: v.out, height: size.barThin }}><Bar ratio={1} tone="ink2" /></View>
+                  <View style={{ flex: v.out, height: size.barThin }}><Bar ratio={1} tone="ink3" /></View>
                   <View style={{ flex: v.in, height: size.barThin }}><Bar ratio={1} tone="brand" /></View>
                 </View>
               </View>
@@ -118,7 +118,7 @@ export default function Laporan() {
 }
 
 /** Bar tumbuh sekali saat datanya diganti (06-MOTION); tanpa pustaka grafik. */
-function Bar({ ratio, marker, tone }: { ratio: number; marker?: number; tone: 'ink2' | 'brand' | 'danger' }) {
+function Bar({ ratio, marker, tone }: { ratio: number; marker?: number; tone: 'ink2' | 'ink3' | 'brand' | 'danger' }) {
   const { colors } = useTheme();
   const reduced = useReducedMotion();
   const w = useSharedValue(reduced ? ratio : 0);
