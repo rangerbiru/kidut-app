@@ -1,0 +1,27 @@
+# PowerSync sync rules untuk Kidut
+# Setiap anggota hanya menerima data rumah tangganya sendiri.
+# request.user_id() = auth.uid() dari JWT Supabase.
+#
+# Catatan: data yang di-soft-delete (deleted_at tidak null) tetap disinkronkan
+# supaya HP pasangan tahu baris itu sudah dihapus. Aplikasi menyaringnya di query.
+# Jika dashboard PowerSync sudah memakai format "sync streams", terjemahkan
+# aturan yang sama: satu stream per tabel, difilter household_id milik user.
+
+bucket_definitions:
+  household:
+    parameters: SELECT household_id FROM members WHERE user_id = request.user_id()
+    data:
+      - SELECT * FROM households WHERE id = bucket.household_id
+      - SELECT * FROM members WHERE household_id = bucket.household_id
+      - SELECT * FROM wallets WHERE household_id = bucket.household_id
+      - SELECT * FROM categories WHERE household_id = bucket.household_id
+      - SELECT * FROM savings_goals WHERE household_id = bucket.household_id
+      - SELECT * FROM debts WHERE household_id = bucket.household_id
+      - SELECT * FROM recurring_rules WHERE household_id = bucket.household_id
+      - SELECT * FROM shopping_templates WHERE household_id = bucket.household_id
+      - SELECT * FROM transactions WHERE household_id = bucket.household_id
+      - SELECT * FROM shopping_items WHERE household_id = bucket.household_id
+      - SELECT * FROM budgets WHERE household_id = bucket.household_id
+      - SELECT * FROM category_hints WHERE household_id = bucket.household_id
+      - SELECT * FROM favorites WHERE household_id = bucket.household_id
+      - SELECT * FROM day_marks WHERE household_id = bucket.household_id
