@@ -1,0 +1,155 @@
+import { PlusJakartaSans_400Regular } from '@expo-google-fonts/plus-jakarta-sans/400Regular';
+import { PlusJakartaSans_500Medium } from '@expo-google-fonts/plus-jakarta-sans/500Medium';
+import { PlusJakartaSans_700Bold } from '@expo-google-fonts/plus-jakarta-sans/700Bold';
+import { PlusJakartaSans_800ExtraBold } from '@expo-google-fonts/plus-jakarta-sans/800ExtraBold';
+import { PowerSyncContext } from '@powersync/react-native';
+import { useFonts } from 'expo-font';
+import * as Notifications from 'expo-notifications';
+import { router, Stack, useSegments } from 'expo-router';
+import * as SplashScreen from 'expo-splash-screen';
+import { useEffect, useState } from 'react';
+import { AppState, View } from 'react-native';
+import { GestureHandlerRootView } from 'react-native-gesture-handler';
+import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-context';
+import { copy } from '@/copy/id';
+import { isSyncConfigured } from '@/data/env';
+import { onDataChange } from '@/data/events';
+import { db, startSync } from '@/data/powersync/db';
+import { DataProvider, useData } from '@/data/queries/DataProvider';
+import { approveTransaction } from '@/data/repo/transactions';
+import { useSession } from '@/data/session';
+import { Screen, Skeleton, SnackbarHost, Txt } from '@/ui';
+import { LockGate } from '@/features/LockScreen';
+import { registerBackgroundTasks, recordNihil } from '@/services/background';
+import { runMaintenance } from '@/services/maintenance';
+import { setupNotifications } from '@/services/reminders';
+import { refreshWidget } from '@/services/widget-snapshot';
+import { size, space, ThemeProvider, useTheme } from '@/theme';
+import { listener } from '../modules/kidut-notification-listener';
+
+SplashScreen.preventAutoHideAsync();
+
+/** Semua layar setelah onboarding; tautan dalam tidak bisa membukanya sebelum masuk. */
+const appRoutes = [
+  'beranda', 'transaksi/index', 'dompet/[id]', 'tabungan/[id]', 'utang/index', 'belanja/atur',
+  'setelan/index', 'setelan/anggota', 'setelan/dompet', 'setelan/kategori', 'setelan/anggaran', 'setelan/rutin', 'setelan/pengingat',
+  'setelan/notifikasi-bank', 'setelan/pengembang', 'setelan/keamanan', 'setelan/statistik',
+];
+
+export default function RootLayout() {
+  const [fontsLoaded] = useFonts({
+    PlusJakartaSans_400Regular, PlusJakartaSans_500Medium, PlusJakartaSans_700Bold, PlusJakartaSans_800ExtraBold,
+  });
+  const [ready, setReady] = useState(false);
+
+  useEffect(() => {
+    startSync().catch((e) => console.warn('sync', e)).finally(() => setReady(true));
+  }, []);
+
+  useEffect(() => {
+    if (fontsLoaded && ready) SplashScreen.hideAsync();
+  }, [fontsLoaded, ready]);
+
+  if (!fontsLoaded || !ready) return null;
+
+  return (
+    <GestureHandlerRootView style={{ flex: 1 }}>
+      <SafeAreaProvider>
+        <ThemeProvider>
+            <PowerSyncContext.Provider value={db}>
+              <DataProvider>
+                <LockGate>
+                  <Gate />
+                </LockGate>
+              </DataProvider>
+            </PowerSyncContext.Provider>
+        </ThemeProvider>
+      </SafeAreaProvider>
+    </GestureHandlerRootView>
+  );
+}
+
+/** Belum masuk → (auth); belum punya rumah tangga → rumah-tangga; belum onboarding → (onboarding); selain itu aplikasi. */
+function Gate() {
+  const data = useData();
+  const { colors, scheme } = useTheme();
+  const insets = useSafeAreaInsets();
+  const segments = useSegments();
+  const userId = useSession((s) => s.userId);
+  const onboarded = useSession((s) => s.onboarded);
+  const signedIn = !!userId;
+  const member = !!data.me;
+  const inApp = signedIn && member && onboarded;
+
+  useEffect(() => {
+    if (!inApp) return;
+    const run = () => runMaintenance().catch((e) => console.warn('perawatan', e));
+    setupNotifications().then(registerBackgroundTasks).then(run).catch((e) => console.warn('notifikasi', e));
+    const app = AppState.addEventListener('change', (s) => { if (s === 'active') run(); });
+    const native = listener.onNotification(run);
+    const offData = onDataChange(refreshWidget);
+    const offSync = db.registerListener({ statusChanged: (s) => { if (!s.dataFlowStatus?.downloading) refreshWidget(); } });
+    return () => { app.remove(); native?.remove(); offData(); offSync(); };
+  }, [inApp]);
+
+  const response = Notifications.useLastNotificationResponse();
+  useEffect(() => {
+    if (!inApp || !response) return;
+    const { actionIdentifier, notification } = response;
+    const payload = notification.request.content.data as { url?: string; tx?: string };
+    Notifications.clearLastNotificationResponse();
+    if (actionIdentifier === 'nihil') { recordNihil(); return; }
+    if (actionIdentifier === 'setujui' && payload.tx) approveTransaction(payload.tx);
+    if (payload.url) router.push(payload.url as never);
+  }, [inApp, response]);
+
+  // masuk di HP baru: tunggu unduhan pertama sebelum memutuskan "belum punya rumah tangga"
+  // onboarded tanpa anggota = data lokal belum terbaca; jangan sampai tidak ada rute yang boleh dibuka
+  const waiting = signedIn && !member && (data.loading || onboarded || (isSyncConfigured && !db.currentStatus.hasSynced));
+  if (waiting) {
+    return (
+      <Screen>
+        <Skeleton />
+        <Txt tone="ink2" style={{ paddingHorizontal: space.x5 }}>{copy.household.preparing}</Txt>
+        <Txt variant="caption" tone="ink3" style={{ paddingHorizontal: space.x5 }}>{copy.household.preparingHint}</Txt>
+      </Screen>
+    );
+  }
+
+  // jangan menggambar angka dari data yang belum terbaca (tampak seperti saldo Rp 0)
+  if (inApp && data.loading) {
+    return (
+      <Screen>
+        <Skeleton />
+      </Screen>
+    );
+  }
+
+  const inTabs = segments[0] === '(tabs)';
+  return (
+    <View style={{ flex: 1, backgroundColor: colors.paper }}>
+      <Stack
+        screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.paper }, statusBarStyle: scheme === 'dark' ? 'light' : 'dark' }}
+      >
+        <Stack.Protected guard={inApp}>
+          <Stack.Screen name="(tabs)" />
+          <Stack.Screen name="tambah" options={{ presentation: 'modal', animation: 'slide_from_bottom' }} />
+          {appRoutes.map((name) => <Stack.Screen key={name} name={name} />)}
+        </Stack.Protected>
+        <Stack.Protected guard={!signedIn}>
+          <Stack.Screen name="(auth)" />
+        </Stack.Protected>
+        <Stack.Protected guard={signedIn && !onboarded}>
+          <Stack.Screen name="rumah-tangga" />
+        </Stack.Protected>
+        <Stack.Protected guard={signedIn && member && !onboarded}>
+          <Stack.Screen name="(onboarding)" />
+        </Stack.Protected>
+        <Stack.Protected guard={__DEV__ && inApp}>
+          <Stack.Screen name="dev/ui" />
+        </Stack.Protected>
+      </Stack>
+      <SnackbarHost style={{ bottom: insets.bottom + (inTabs ? size.tabBar : 0) + space.x3 }} />
+    </View>
+  );
+}
