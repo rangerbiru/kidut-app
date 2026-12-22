@@ -15,3 +15,7 @@
 | 2026-12-21 | Nama package bank/e-wallet bisa diubah di layar setelan. | Belum diverifikasi di HP pemilik; cek lewat Setelan → Pengembang. |
 | 2026-12-21 | Grafik tren memakai `react-native-svg`, bar lain memakai View. | Tanpa pustaka grafik. |
 | 2026-12-21 | Build lokal memakai JDK 25 (JDK 17 tidak terpasang). | Tidak memasang apa pun tanpa persetujuan. Pindah ke 17 bila build gagal. |
+
+## 2026-12-22 — Lembar "Paper" dan tumpukan saldo di huruf besar
+- Keputusan: daftar dan kelompok isi dibungkus komponen `Paper` (permukaan bergaris tipis); saldo per pemilik di Beranda ditumpuk satu per baris bila `fontScale > 1.15`.
+- Alasan: UI datar tanpa pengelompokan; di font 130% tiga kolom saldo terpotong (ditemukan di HP).

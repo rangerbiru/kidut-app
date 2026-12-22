@@ -1,6 +1,6 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { View } from 'react-native';
+import { useWindowDimensions, View } from 'react-native';
 import { copy } from '@/copy/id';
 import { budgetPercent, budgetStatus } from '@/domain/budget';
 import { isLiveWallet } from '@/domain/balance';
@@ -156,12 +156,16 @@ function Owners({ hidden, onPick }: { hidden: boolean; onPick: (id: string | nul
   const data = useData();
   const balances = useOwnerBalances();
   const { colors } = useTheme();
+  // huruf besar: tiga kolom tidak muat, jadi tumpuk satu per baris
+  const stacked = useWindowDimensions().fontScale > 1.15;
   return (
-    <View style={{ flexDirection: 'row', borderTopWidth: stroke.hair, borderTopColor: colors.line, backgroundColor: colors.sunken }}>
+    <View style={{ flexDirection: stacked ? 'column' : 'row', borderTopWidth: stroke.hair, borderTopColor: colors.line, backgroundColor: colors.sunken }}>
       {balances.map(({ ownerId, balance }, i) => {
         const owner = ownerOf(data, ownerId);
         return (
-          <PressScale key={ownerId ?? 'bersama'} onPress={() => onPick(ownerId)} accessibilityRole="button" accessibilityLabel={`${owner.name}, ${hidden ? copy.a11y.hiddenAmount : format(balance)}`} style={{ flex: 1, minHeight: size.touch, gap: space.x1, paddingHorizontal: space.x2, paddingVertical: space.x3, borderLeftWidth: i ? stroke.hair : 0, borderLeftColor: colors.line }}>
+          <PressScale key={ownerId ?? 'bersama'} onPress={() => onPick(ownerId)} accessibilityRole="button" accessibilityLabel={`${owner.name}, ${hidden ? copy.a11y.hiddenAmount : format(balance)}`} style={stacked
+              ? { minHeight: size.touch, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: space.x5, paddingVertical: space.x2, borderTopWidth: i ? stroke.hair : 0, borderTopColor: colors.line }
+              : { flex: 1, minHeight: size.touch, gap: space.x1, paddingHorizontal: space.x2, paddingVertical: space.x3, borderLeftWidth: i ? stroke.hair : 0, borderLeftColor: colors.line }}>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.x1 }}>
               <OwnerStamp owner={owner.key} initial={owner.initial} />
               <Txt variant="caption" tone="ink2" numberOfLines={1}>{owner.name}</Txt>
