@@ -19,3 +19,14 @@
 ## 2026-12-22 — Lembar "Paper" dan tumpukan saldo di huruf besar
 - Keputusan: daftar dan kelompok isi dibungkus komponen `Paper` (permukaan bergaris tipis); saldo per pemilik di Beranda ditumpuk satu per baris bila `fontScale > 1.15`.
 - Alasan: UI datar tanpa pengelompokan; di font 130% tiga kolom saldo terpotong (ditemukan di HP).
+
+## 2026-12-22 — Perbaikan hasil review detail (24/40)
+- **Pintu Setelan:** tombol roda gigi berlabel di kepala Beranda; stempel pemilik kini hanya penanda. Alasan: stempel "A" tidak terbaca sebagai tombol. *Menyimpang dari 05-SCREENS §4 ("avatar→Setelan"); mohon konfirmasi pemilik.*
+- **Input kalimat:** tombol "Aa" pindah dari kepala Tambah ke baris chip sebagai "Ketik kalimat". Alasan: ikon "Aa" tanpa label tidak dipahami. *Menyimpang dari wireframe 05-SCREENS §5; mohon konfirmasi.*
+- **Tambah:** isi ditumpuk ke bawah (dekat keypad); ruang sisa ada di bawah tombol tutup. Urutan tetap sesuai wireframe.
+- **"Tidak tercatat"** tidak muncul di grid/daftar kategori Tambah (hanya dipakai Cocokkan saldo), kecuali transaksi yang sedang diubah memakainya.
+- **Tanggal mulai siklus** punya layar sendiri (`setelan/siklus`) dengan penjelasan; dulu terselip di Anggota.
+- **Pengingat:** tanpa izin notifikasi, sakelar tampil mati dengan keterangan "Perlu izin notifikasi dulu"; menyalakan sakelar meminta izin dan hanya menyimpan bila diizinkan.
+- **Nama package** bank/e-wallet hanya tampil di build pengembang (`__DEV__`); pengguna memakai bawaan. Menggantikan keputusan 2026-12-21 soal kolom package.
+- **Sakelar mati:** thumb `ink2` di atas track `ink3` redup (pola Material 3); tombol nonaktif bergaris tepi tanpa isi. Alasan: dulu terlihat seperti nonaktif / kolom isian.
+- **Layar kosong** (Rutin, Utang, Daftar bulanan) memakai `EmptyState` berikon dengan tombol utama; tombol bawah hanya muncul bila daftar berisi.

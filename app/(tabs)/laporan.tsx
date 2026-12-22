@@ -161,6 +161,16 @@ function Trend({ points, hidden }: { points: { label: string; in: number; out: n
       <View style={{ flexDirection: 'row' }}>
         {points.map((p, i) => <Txt key={i} variant="micro" tone={picked === i ? 'ink' : 'ink3'} center style={{ flex: 1 }}>{p.label}</Txt>)}
       </View>
+      {paired ? (
+        <View style={{ flexDirection: 'row', gap: space.x4 }} importantForAccessibility="no-hide-descendants">
+          {([['brand', copy.kind.masuk], ['ink2', copy.kind.keluar]] as const).map(([tone, label]) => (
+            <View key={tone} style={{ flexDirection: 'row', alignItems: 'center', gap: space.x1 }}>
+              <View style={{ width: space.x3, height: space.x3, borderRadius: radius.stamp / 2, backgroundColor: colors[tone] }} />
+              <Txt variant="caption" tone="ink2">{label}</Txt>
+            </View>
+          ))}
+        </View>
+      ) : null}
       {current && !hidden ? (
         <Txt variant="caption" tone="ink2" tabular accessibilityLiveRegion="polite">
           {copy.report.bar(current.label, `Rp ${formatShort(current.in)}`, `Rp ${formatShort(current.out)}`)}

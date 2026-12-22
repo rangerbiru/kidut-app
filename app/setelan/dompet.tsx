@@ -10,7 +10,7 @@ import type { Wallet } from '@/data/rows';
 import { AmountSheet } from '@/features/AmountSheet';
 import { errorText } from '@/features/authError';
 import { space } from '@/theme';
-import { Button, Chip, IconButton, ListRow, Money, Screen, SectionTitle, Sheet, TextField, Txt } from '@/ui';
+import { Button, Chip, IconButton, ListRow, Money, OwnerStamp, Paper, Screen, SectionTitle, Sheet, TextField, Txt } from '@/ui';
 
 interface Draft { wallet?: Wallet; name: string; kind: Wallet['kind']; owner: string | null; opening: number }
 
@@ -46,7 +46,7 @@ export default function SetelanDompet() {
         <ListRow
           icon={walletIcon(w.kind)}
           title={w.name}
-          subtitle={`${ownerOf(data, w.owner_member_id).name} · ${w.archived_at ? m.archived : copy.walletKind[w.kind]}`}
+          subtitle={w.archived_at ? `${ownerOf(data, w.owner_member_id).name} · ${m.archived}` : copy.walletKind[w.kind]}
           right={<Money amount={balances.get(w.id) ?? 0} hidden={data.kv.hideAmounts === '1'} />}
           onPress={() => router.push({ pathname: '/dompet/[id]', params: { id: w.id } })}
         />
@@ -55,11 +55,24 @@ export default function SetelanDompet() {
     </View>
   );
   const archived = data.wallets.filter((w) => w.archived_at);
+  const live = data.wallets.filter((w) => !w.archived_at && w.kind !== 'tabungan');
+  // urutan sama dengan lembar "Pilih dompet": per pemilik, Bersama terakhir
+  const groups = [...data.members.map((mm) => mm.id), null]
+    .map((id) => ({ key: id ?? 'bersama', owner: ownerOf(data, id), list: live.filter((w) => w.owner_member_id === id) }))
+    .filter((g) => g.list.length);
 
   return (
     <Screen back title={copy.settings.wallets} footer={<Button label={m.addWallet} onPress={() => open({ name: '', kind: 'bank', owner: data.me?.id ?? null, opening: 0 })} />}>
-      {data.wallets.filter((w) => !w.archived_at && w.kind !== 'tabungan').map(row)}
-      {archived.length ? <><SectionTitle>{m.archived}</SectionTitle>{archived.map(row)}</> : null}
+      {groups.map((g) => (
+        <View key={g.key}>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.x2, paddingHorizontal: space.x5, paddingTop: space.x5, paddingBottom: space.x2 }}>
+            <OwnerStamp owner={g.owner.key} initial={g.owner.initial} />
+            <Txt variant="heading" accessibilityRole="header">{g.owner.name}</Txt>
+          </View>
+          <Paper>{g.list.map(row)}</Paper>
+        </View>
+      ))}
+      {archived.length ? <><SectionTitle>{m.archived}</SectionTitle><Paper>{archived.map(row)}</Paper></> : null}
       <Sheet visible={!!draft && !amount} onClose={() => setDraft(null)} title={draft?.wallet ? m.editWallet : m.addWallet}>
         {draft ? (
           <>

@@ -1,13 +1,13 @@
 import { useState } from 'react';
 import { View } from 'react-native';
 import { copy } from '@/copy/id';
-import { addDays, addMonths, dateInMonth, lastDayOfMonth, MONTHS, partsOf, weekday, type LocalDate } from '@/domain/dates';
+import { addDays, addMonths, shortDate, dateInMonth, lastDayOfMonth, MONTHS, partsOf, weekday, type LocalDate } from '@/domain/dates';
 import { useData } from '@/data/queries/DataProvider';
 import { useBalances } from '@/data/queries/home';
 import { ownerOf, walletIcon } from '@/data/queries/select';
 import type { Category } from '@/data/rows';
 import { radius, size, space, useTheme } from '@/theme';
-import { Button, CategoryTile, IconButton, ListRow, Money, OwnerStamp, PressScale, Sheet, Txt } from '@/ui';
+import { Button, CategoryTile, Icon, IconButton, ListRow, Money, OwnerStamp, PressScale, Sheet, Txt } from '@/ui';
 
 /** Lembar dompet dikelompokkan per pemilik dengan stempel (US-3.3). */
 export function WalletSheet({ visible, title, selected, exclude, onClose, onPick }: {
@@ -115,6 +115,7 @@ export function Calendar({ value, max, onPick }: { value: LocalDate; max?: Local
 export function DateSheet({ visible, value, today, onClose, onPick, future }: {
   visible: boolean; value: LocalDate; today: LocalDate; onClose: () => void; onPick: (d: LocalDate) => void; future?: boolean;
 }) {
+  const { colors } = useTheme();
   const [calendar, setCalendar] = useState(false);
   const pick = (d: LocalDate) => { onPick(d); setCalendar(false); onClose(); };
   return (
@@ -122,10 +123,17 @@ export function DateSheet({ visible, value, today, onClose, onPick, future }: {
       {calendar || future ? (
         <Calendar value={value} max={future ? undefined : today} onPick={pick} />
       ) : (
-        <View style={{ gap: space.x2 }}>
-          <Button variant="secondary" label={copy.add.today} onPress={() => pick(today)} />
-          <Button variant="secondary" label={copy.add.yesterday} onPress={() => pick(addDays(today, -1))} />
-          <Button variant="secondary" label={copy.add.twoDaysAgo} onPress={() => pick(addDays(today, -2))} />
+        <View>
+          {([[copy.add.today, today], [copy.add.yesterday, addDays(today, -1)], [copy.add.twoDaysAgo, addDays(today, -2)]] as const).map(([label, d]) => (
+            <ListRow
+              key={d}
+              title={label}
+              subtitle={shortDate(d)}
+              accessibilityLabel={value === d ? `${label}, ${copy.add.chosenDay}` : label}
+              right={value === d ? <Icon name="Check" color={colors.brand} /> : null}
+              onPress={() => pick(d)}
+            />
+          ))}
           <Button variant="ghost" label={copy.add.pickDate} icon="CalendarBlank" onPress={() => setCalendar(true)} />
         </View>
       )}

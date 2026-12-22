@@ -12,7 +12,7 @@ import { AmountSheet } from '@/features/AmountSheet';
 import { errorText } from '@/features/authError';
 import { Calendar } from '@/features/pickers';
 import { space } from '@/theme';
-import { Button, Chip, ListRow, Money, Screen, SectionTitle, Sheet, TextField, Txt } from '@/ui';
+import { Button, Chip, EmptyState, ListRow, Money, Paper, Screen, SectionTitle, Sheet, TextField, Txt } from '@/ui';
 
 export default function Utang() {
   const data = useData();
@@ -34,16 +34,16 @@ export default function Utang() {
   );
   const list = (direction: Debt['direction'], title: string) => {
     const rows = data.debts.filter((d) => d.direction === direction && !d.settled_at);
-    return rows.length ? <View><SectionTitle>{title}</SectionTitle>{rows.map(row)}</View> : null;
+    return rows.length ? <View><SectionTitle>{title}</SectionTitle><Paper>{rows.map(row)}</Paper></View> : null;
   };
   const settled = data.debts.filter((d) => d.settled_at);
 
   return (
-    <Screen back title={copy.debt.title} footer={<Button label={copy.debt.add} onPress={() => setAdding(true)} />}>
-      {data.debts.length ? null : <Txt tone="ink2" style={{ paddingHorizontal: space.x5 }}>{copy.debt.empty}</Txt>}
+    <Screen back title={copy.debt.title} footer={data.debts.length ? <Button label={copy.debt.add} onPress={() => setAdding(true)} /> : undefined}>
+      {data.debts.length ? null : <EmptyState icon="Scales" text={copy.debt.emptyHint} actionLabel={copy.debt.add} onAction={() => setAdding(true)} primary />}
       {list('kita_berutang', copy.debt.we)}
       {list('dihutangi', copy.debt.they)}
-      {settled.length ? <View><SectionTitle>{copy.debt.settled}</SectionTitle>{settled.map(row)}</View> : null}
+      {settled.length ? <View><SectionTitle>{copy.debt.settled}</SectionTitle><Paper>{settled.map(row)}</Paper></View> : null}
 
       <Sheet visible={!!open} onClose={() => setOpen(null)} title={open?.counterparty ?? ''}>
         {open ? (

@@ -1,5 +1,5 @@
 import { ActivityIndicator, View, type StyleProp, type ViewStyle } from 'react-native';
-import { pressScale, radius, size, space, stroke, type ColorToken, useTheme } from '@/theme';
+import { fontFamily, icon as iconSize, pressScale, radius, size, space, stroke, type ColorToken, useTheme } from '@/theme';
 import { Icon, type IconName } from './icons';
 import { PressScale } from './PressScale';
 import { Txt, type Tone } from './Txt';
@@ -43,17 +43,18 @@ export function Button({ label, onPress, variant = 'primary', disabled, loading,
         {
           minHeight: size.button, borderRadius: radius.md, paddingHorizontal: space.x5,
           alignItems: 'center', justifyContent: 'center',
-          backgroundColor: disabled ? colors.sunken : v.bg ? colors[v.bg] : 'transparent',
-          borderWidth: v.border ? stroke.hair : 0,
-          borderColor: v.border ? colors[v.border] : 'transparent',
+          // nonaktif: garis tepi tanpa isi, supaya tidak tampak seperti kolom isian
+          backgroundColor: disabled ? 'transparent' : v.bg ? colors[v.bg] : 'transparent',
+          borderWidth: v.border || (disabled && variant !== 'ghost') ? stroke.hair : 0,
+          borderColor: v.border || disabled ? colors.line : 'transparent',
         },
         style,
       ]}
     >
       {/* isi tetap dirender saat memuat supaya lebar tombol tidak berubah */}
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.x2, opacity: loading ? 0 : 1 }}>
-        {icon ? <Icon name={icon} color={colors[fg]} size={20} /> : null}
-        <Txt variant="label" tone={fg} style={{ fontFamily: 'PlusJakartaSans_700Bold' }}>{label}</Txt>
+        {icon ? <Icon name={icon} color={colors[fg]} size={iconSize.row} /> : null}
+        <Txt variant="label" tone={fg} style={{ fontFamily: fontFamily.bold }}>{label}</Txt>
       </View>
       {loading ? <ActivityIndicator color={colors[fg]} style={{ position: 'absolute' }} /> : null}
     </PressScale>

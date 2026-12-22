@@ -10,7 +10,7 @@ import { AmountSheet } from '@/features/AmountSheet';
 import { errorText } from '@/features/authError';
 import { WalletSheet } from '@/features/pickers';
 import { space } from '@/theme';
-import { Button, Chip, ListRow, Money, Screen, Segmented, Sheet, SwitchRow, TextField, Txt } from '@/ui';
+import { Button, Chip, EmptyState, ListRow, Money, Paper, Screen, Segmented, Sheet, SwitchRow, TextField, Txt } from '@/ui';
 
 type Draft = RuleInput & { id?: string };
 type Pick_ = 'amount' | 'wallet' | 'to' | null;
@@ -42,9 +42,11 @@ export default function Rutin() {
     }
   };
 
+  const addRule = () => { setError(null); setDraft(blank()); };
+
   return (
-    <Screen back title={copy.settings.recurring} footer={<Button label={m.addRule} onPress={() => { setError(null); setDraft(blank()); }} />}>
-      {data.rules.length ? data.rules.map((r) => (
+    <Screen back title={copy.settings.recurring} footer={data.rules.length ? <Button label={m.addRule} onPress={addRule} /> : undefined}>
+      {data.rules.length ? <Paper style={{ marginTop: space.x2 }}>{data.rules.map((r) => (
         <ListRow
           key={r.id}
           title={r.note || categories.get(r.category_id ?? '')?.name || copy.kind[r.kind]}
@@ -59,7 +61,7 @@ export default function Rutin() {
             });
           }}
         />
-      )) : <Txt tone="ink2" style={{ paddingHorizontal: space.x5 }}>{m.noRules}</Txt>}
+      )) }</Paper> : <EmptyState icon="ArrowsClockwise" text={m.noRulesHint} actionLabel={m.addRule} onAction={addRule} primary />}
 
       <Sheet visible={!!draft && !pick} onClose={() => setDraft(null)} title={draft?.id ? m.editRule : m.addRule}>
         {draft ? (

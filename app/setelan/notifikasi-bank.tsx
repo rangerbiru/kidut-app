@@ -8,7 +8,7 @@ import { WalletSheet } from '@/features/pickers';
 import type { NotificationSource } from '@/services/notification-ingest';
 import type { Provider } from '@/parsers/notifications';
 import { space } from '@/theme';
-import { ListRow, Notice, Screen, SectionTitle, SwitchRow, TextField, Txt } from '@/ui';
+import { ListRow, Notice, Paper, Screen, SectionTitle, SwitchRow, TextField, Txt } from '@/ui';
 import { listener } from '../../modules/kidut-notification-listener';
 
 /** Nama package bawaan; bisa diubah karena belum diverifikasi di HP kalian (lihat layar Pengembang). */
@@ -39,25 +39,32 @@ export default function NotifikasiBank() {
   };
 
   return (
-    <Screen back title={copy.settings.notifications}>
-      <View style={{ paddingHorizontal: space.x5, gap: space.x2 }}>
+    <Screen back title={copy.settings.notificationsTitle}>
+      <View style={{ paddingHorizontal: space.x5, gap: space.x3 }}>
         <Txt tone="ink2">{b.note}</Txt>
         <Notice text={listener.available ? b.waiting : b.unavailable} />
       </View>
       <SectionTitle>{b.permission}</SectionTitle>
-      <ListRow icon="BellSimple" title={status.permission ? b.granted : b.denied} right={<Txt tone="brand">{b.fix}</Txt>} onPress={listener.openPermissionSettings} />
-      <ListRow icon="Lightning" title={b.battery} subtitle={status.battery ? b.batteryOk : b.batteryBad} right={<Txt tone="brand">{b.fix}</Txt>} onPress={listener.openBatterySettings} />
+      <Paper>
+        <ListRow icon="BellSimple" title={b.permission} subtitle={status.permission ? b.granted : b.denied} right={status.permission ? null : <Txt variant="label" tone="brand">{b.fix}</Txt>} onPress={listener.openPermissionSettings} />
+        <ListRow icon="Lightning" title={b.battery} subtitle={status.battery ? b.batteryOk : b.batteryBad} right={status.battery ? null : <Txt variant="label" tone="brand">{b.fix}</Txt>} onPress={listener.openBatterySettings} />
+      </Paper>
       {(Object.keys(DEFAULTS) as Provider[]).map((provider) => {
         const source = sourceOf(provider);
         const wallet = data.wallets.find((w) => w.id === source?.wallet_id);
         return (
           <View key={provider}>
             <SectionTitle>{copy.provider[provider]}</SectionTitle>
-            <SwitchRow title={b.enabled} value={!!source?.enabled} onChange={(on) => save(provider, { enabled: on ? 1 : 0 })} />
-            <ListRow title={b.target} right={<Txt tone="ink2">{wallet?.name ?? copy.add.chooseWallet}</Txt>} chevron onPress={() => setWalletFor(provider)} />
-            <View style={{ paddingHorizontal: space.x5, paddingTop: space.x2 }}>
-              <TextField label={b.packageName} defaultValue={source?.package_name ?? DEFAULTS[provider]} autoCapitalize="none" autoCorrect={false} onEndEditing={(e) => save(provider, { package_name: e.nativeEvent.text.trim() })} />
-            </View>
+            <Paper>
+              <SwitchRow title={b.enabled} value={!!source?.enabled} onChange={(on) => save(provider, { enabled: on ? 1 : 0 })} />
+              <ListRow title={b.target} right={<Txt tone="ink2">{wallet?.name ?? copy.add.chooseWallet}</Txt>} chevron onPress={() => setWalletFor(provider)} />
+              {/* nama package aplikasi bank hanya untuk pengembang; pengguna biasa memakai bawaan */}
+              {__DEV__ ? (
+                <View style={{ padding: space.x5 }}>
+                  <TextField label={b.packageName} defaultValue={source?.package_name ?? DEFAULTS[provider]} autoCapitalize="none" autoCorrect={false} onEndEditing={(e) => save(provider, { package_name: e.nativeEvent.text.trim() })} />
+                </View>
+              ) : null}
+            </Paper>
           </View>
         );
       })}

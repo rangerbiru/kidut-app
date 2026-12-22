@@ -114,9 +114,10 @@ function Editor({ params, editing }: { params: Params; editing?: Tx }) {
 
   const categories = useMemo(() => {
     if (form.kind === 'pindah') return [];
-    const list = data.categories.filter((c) => c.direction === form.kind && !c.archived_at);
+    // "Tidak tercatat" hanya diisi oleh Cocokkan saldo, kecuali transaksi ini memang sudah memakainya
+    const list = data.categories.filter((c) => c.direction === form.kind && !c.archived_at && (c.system_key !== 'tidak_tercatat' || c.id === form.categoryId));
     return rankCategories({ categories: list, transactions: data.transactions, memberId: me.id, today: data.today, hour: jakartaHour(new Date().toISOString()) });
-  }, [data.categories, data.transactions, data.today, me.id, form.kind]);
+  }, [data.categories, data.transactions, data.today, me.id, form.kind, form.categoryId]);
 
   // 7 teratas + "Semua"; kategori terpilih selalu terlihat
   const visible = categories.slice(0, 7);
@@ -248,12 +249,10 @@ function Editor({ params, editing }: { params: Params; editing?: Tx }) {
         </View>
         {editing ? (
           <IconButton icon="Trash" tone="danger" accessibilityLabel={copy.common.delete} onPress={removeCurrent} />
-        ) : (
-          <IconButton icon="TextAa" accessibilityLabel={copy.add.sentence} onPress={() => setOpen('sentence')} />
-        )}
+        ) : <View style={{ width: size.touch }} />}
       </View>
 
-      <ScrollView style={{ flex: 1 }} contentContainerStyle={{ paddingBottom: space.x3, gap: space.x3 }} keyboardShouldPersistTaps="handled">
+      <ScrollView style={{ flex: 1 }} contentContainerStyle={{ flexGrow: 1, justifyContent: 'flex-end', paddingTop: space.x2, paddingBottom: space.x3, gap: space.x4 }} keyboardShouldPersistTaps="handled">
         {editing ? <View style={{ paddingHorizontal: space.x5 }}><Segmented options={kinds} value={form.kind} onChange={(kind) => patch({ kind, categoryId: null })} /></View> : null}
 
         <View style={{ paddingHorizontal: space.x5 }}>
@@ -310,6 +309,7 @@ function Editor({ params, editing }: { params: Params; editing?: Tx }) {
           <Chip label={dayLabel(form.date, data.today)} icon="CalendarBlank" caret onPress={() => setOpen('date')} />
           {form.kind === 'pindah' ? null : walletChip(wallet, copy.add.wallet, 'wallet')}
           <Chip label={form.note || copy.add.addNote} icon={form.note ? 'NotePencil' : undefined} onPress={() => setOpen('note')} />
+          {editing ? null : <Chip label={copy.add.sentenceChip} icon="TextAa" accessibilityLabel={copy.add.sentence} onPress={() => setOpen('sentence')} />}
         </View>
       </ScrollView>
 

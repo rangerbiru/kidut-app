@@ -6,7 +6,7 @@ import { addCategory, updateCategory } from '@/data/repo/planning';
 import type { Category } from '@/data/rows';
 import { errorText } from '@/features/authError';
 import { space } from '@/theme';
-import { Button, CATEGORY_ICON_CHOICES, IconButton, ListRow, Screen, Segmented, Sheet, TextField, Txt } from '@/ui';
+import { Button, CATEGORY_ICON_CHOICES, IconButton, ListRow, Paper, Screen, Segmented, Sheet, TextField, Txt } from '@/ui';
 
 interface Draft { category?: Category; name: string; icon: string }
 
@@ -31,9 +31,10 @@ export default function Kategori() {
 
   return (
     <Screen back title={copy.settings.categories} footer={<Button label={m.addCategory} onPress={() => { setError(null); setDraft({ name: '', icon: CATEGORY_ICON_CHOICES[0]! }); }} />}>
-      <View style={{ paddingHorizontal: space.x5, paddingBottom: space.x2 }}>
+      <View style={{ paddingHorizontal: space.x4, paddingTop: space.x2, paddingBottom: space.x4 }}>
         <Segmented options={(['keluar', 'masuk'] as const).map((value) => ({ value, label: copy.kind[value] }))} value={direction} onChange={setDirection} />
       </View>
+      <Paper>
       {list.map((c) => (
         <ListRow
           key={c.id}
@@ -44,6 +45,7 @@ export default function Kategori() {
           onPress={() => { setError(null); setDraft({ category: c, name: c.name, icon: c.icon }); }}
         />
       ))}
+      </Paper>
       <Sheet visible={!!draft} onClose={() => setDraft(null)} title={draft?.category ? m.editCategory : m.addCategory}>
         {draft ? (
           <>

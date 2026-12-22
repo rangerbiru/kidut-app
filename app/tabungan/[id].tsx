@@ -11,7 +11,7 @@ import { markGoalAchieved } from '@/data/repo/planning';
 import { GoalSheet } from '@/features/GoalSheet';
 import { TxRow } from '@/features/ledger';
 import { space } from '@/theme';
-import { Button, DayHeader, haptic, Money, ProgressBar, Screen, SectionTitle, Txt } from '@/ui';
+import { Button, DayHeader, haptic, Money, Paper, ProgressBar, Screen, SectionTitle, Txt } from '@/ui';
 
 export default function TargetDetail() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -41,12 +41,14 @@ export default function TargetDetail() {
         <Button variant="ghost" label={goal.achieved_at ? copy.savings.unmark : copy.savings.mark} onPress={() => { haptic.success(); markGoalAchieved(goal.id, !goal.achieved_at); }} />
       </View>
       <SectionTitle>{copy.savings.history}</SectionTitle>
+      <Paper>
       {rows.length ? groupByDay(rows).map((g) => (
         <View key={g.day}>
           <DayHeader label={dayLabel(g.day, data.today)} total={g.total} hidden={hidden} />
           {g.rows.map((t) => <TxRow key={t.id} tx={t} categories={categories} wallets={wallets} />)}
         </View>
-      )) : <Txt tone="ink2" style={{ paddingHorizontal: space.x5 }}>{copy.savings.noHistory}</Txt>}
+      )) : <Txt tone="ink2" style={{ padding: space.x5 }}>{copy.savings.noHistory}</Txt>}
+      </Paper>
       <GoalSheet visible={editing} goal={goal} onClose={() => setEditing(false)} />
     </Screen>
   );

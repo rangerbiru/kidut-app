@@ -3,12 +3,13 @@ import { router } from 'expo-router';
 import { File, Paths } from 'expo-file-system';
 import * as Sharing from 'expo-sharing';
 import { useEffect, useState } from 'react';
+import { View } from 'react-native';
 import { copy } from '@/copy/id';
 import { anonymize } from '@/domain/anonymize';
 import { useData } from '@/data/queries/DataProvider';
 import { setKv } from '@/data/repo/kv';
 import { space } from '@/theme';
-import { Button, ListRow, Screen, SectionTitle, SwitchRow, Txt } from '@/ui';
+import { Button, ListRow, Paper, Screen, SectionTitle, SwitchRow, Txt } from '@/ui';
 import { listener, type SeenPackage } from '../../modules/kidut-notification-listener';
 
 export default function Pengembang() {
@@ -37,14 +38,22 @@ export default function Pengembang() {
 
   return (
     <Screen back title={copy.settings.developer}>
-      <SwitchRow title={d.record} subtitle={d.recordHint} value={data.kv.recordSamples === '1'} onChange={(on) => setKv('recordSamples', on ? '1' : '0')} />
-      <ListRow title={d.export} subtitle={samples.length ? d.exportHint : d.nothing} onPress={samples.length ? share : undefined} right={<Txt tabular>{samples.length}</Txt>} />
+      <Paper style={{ marginTop: space.x2 }}>
+        <SwitchRow title={d.record} subtitle={d.recordHint} value={data.kv.recordSamples === '1'} onChange={(on) => setKv('recordSamples', on ? '1' : '0')} />
+        <ListRow title={d.export} subtitle={samples.length ? d.exportHint : d.nothing} onPress={samples.length ? share : undefined} right={<Txt tabular>{samples.length}</Txt>} />
+      </Paper>
       <SectionTitle>{d.seen}</SectionTitle>
-      {seen.length ? seen.map((s) => <ListRow key={s.pkg} title={s.pkg} right={<Txt tone="ink2">{d.count(s.count)}</Txt>} />) : <Txt tone="ink2" style={{ paddingHorizontal: space.x5 }}>{d.none}</Txt>}
+      <Paper>
+        {seen.length ? seen.map((s) => <ListRow key={s.pkg} title={s.pkg} right={<Txt tone="ink2">{d.count(s.count)}</Txt>} />) : <Txt tone="ink2" style={{ padding: space.x5 }}>{d.none}</Txt>}
+      </Paper>
       {__DEV__ ? (
         <>
-          <ListRow title={d.gallery} chevron onPress={() => router.push('/dev/ui')} />
-          <Button variant="secondary" label={seeding ? d.seeding : d.seed} disabled={seeding} onPress={seed} />
+          <Paper style={{ marginTop: space.x6 }}>
+            <ListRow title={d.gallery} chevron onPress={() => router.push('/dev/ui')} />
+          </Paper>
+          <View style={{ paddingHorizontal: space.x4, paddingTop: space.x3 }}>
+            <Button variant="secondary" label={seeding ? d.seeding : d.seed} disabled={seeding} onPress={seed} />
+          </View>
         </>
       ) : null}
     </Screen>

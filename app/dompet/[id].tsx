@@ -13,7 +13,7 @@ import { errorText } from '@/features/authError';
 import { TxRow } from '@/features/ledger';
 import { useSnackbar } from '@/store/snackbar';
 import { space } from '@/theme';
-import { Button, DayHeader, EmptyState, haptic, Money, OwnerStamp, Screen, Sheet, Txt } from '@/ui';
+import { Button, DayHeader, EmptyState, haptic, Money, OwnerStamp, Paper, Screen, Sheet, Txt } from '@/ui';
 
 export default function Dompet() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -55,16 +55,17 @@ export default function Dompet() {
         <Txt variant="caption" tone="ink3">
           {last ? copy.wallet.reconciled(copy.wallet.daysAgo(diffDays(todayJakarta(new Date(last)), data.today))) : copy.wallet.never}
         </Txt>
+        <Txt variant="caption" tone="ink3">{copy.wallet.reconcileHint}</Txt>
         <Button variant="secondary" icon="Scales" label={copy.wallet.reconcile} onPress={() => setAsking(true)} />
       </View>
-      <View style={{ paddingTop: space.x6 }}>
+      <Paper style={{ marginTop: space.x6 }}>
         {rows.length ? groupByDay(rows).map((g) => (
           <View key={g.day}>
             <DayHeader label={dayLabel(g.day, data.today)} total={g.total} hidden={hidden} />
             {g.rows.map((t) => <TxRow key={t.id} tx={t} categories={categories} wallets={wallets} />)}
           </View>
-        )) : <EmptyState text={copy.wallet.history} />}
-      </View>
+        )) : <EmptyState icon="Receipt" text={copy.wallet.history} />}
+      </Paper>
       <AmountSheet
         visible={asking} title={copy.wallet.reconcile} note={copy.wallet.ask(`${wallet.name} ${owner.name}`)} allowZero
         onClose={() => setAsking(false)}

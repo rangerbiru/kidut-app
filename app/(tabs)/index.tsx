@@ -40,18 +40,14 @@ export default function Beranda() {
 
   return (
     <Screen>
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.x3, paddingHorizontal: space.x5, minHeight: size.button }}>
-        <PressScale
-          onPress={() => router.push('/setelan')}
-          accessibilityRole="button"
-          accessibilityLabel={copy.home.settings}
-          style={{ width: size.touch, height: size.touch, justifyContent: 'center' }}
-        >
-          {data.me ? <OwnerStamp owner={data.me.role} initial={data.me.display_name.slice(0, 1).toUpperCase()} /> : null}
-        </PressScale>
-        <Txt variant="caption" tone="ink2" style={{ flex: 1 }} numberOfLines={1}>{data.cycle.label}</Txt>
-        <SyncStatus state={sync} compact />
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.x3, paddingLeft: space.x5, paddingRight: space.x2, minHeight: size.button }}>
+        {data.me ? <OwnerStamp owner={data.me.role} initial={data.me.display_name.slice(0, 1).toUpperCase()} /> : null}
+        <View style={{ flex: 1 }}>
+          <Txt variant="label" numberOfLines={1}>{data.cycle.label}</Txt>
+          {sync.kind === 'synced' ? null : <SyncStatus state={sync} compact />}
+        </View>
         <IconButton icon={hidden ? 'EyeSlash' : 'Eye'} accessibilityLabel={hidden ? copy.home.show : copy.home.hide} onPress={() => setKv('hideAmounts', hidden ? '0' : '1')} />
+        <IconButton icon="GearSix" accessibilityLabel={copy.home.settings} onPress={() => router.push('/setelan')} />
       </View>
 
       <Paper style={{ marginTop: space.x2 }}>

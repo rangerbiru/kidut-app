@@ -1,9 +1,10 @@
+import { View } from 'react-native';
 import { copy } from '@/copy/id';
 import { addDays } from '@/domain/dates';
 import { daysRecorded } from '@/domain/reminders';
 import { useData } from '@/data/queries/DataProvider';
 import { space } from '@/theme';
-import { ListRow, Screen, SectionTitle, Txt } from '@/ui';
+import { EmptyState, ListRow, Paper, ProgressBar, Screen, SectionTitle, Txt } from '@/ui';
 
 export default function Statistik() {
   const data = useData();
@@ -15,12 +16,23 @@ export default function Statistik() {
 
   return (
     <Screen back title={copy.settings.usage}>
-      <Txt variant="heading" style={{ paddingHorizontal: space.x5 }}>{copy.settings.recorded(days)}</Txt>
-      <Txt tone="ink2" style={{ paddingHorizontal: space.x5 }}>{copy.settings.total(recent.length)}</Txt>
-      <SectionTitle>{copy.settings.bySource}</SectionTitle>
-      {bySource.map(([source, n]) => (
-        <ListRow key={source} title={copy.settings.source[source as keyof typeof copy.settings.source] ?? source} right={<Txt tabular>{n}</Txt>} />
-      ))}
+      <Paper style={{ marginTop: space.x2 }}>
+        <View style={{ padding: space.x5, gap: space.x1 }}>
+          <Txt variant="heading">{copy.settings.recorded(days)}</Txt>
+          <Txt tone="ink2">{copy.settings.total(recent.length)}</Txt>
+          <View style={{ paddingTop: space.x2 }}><ProgressBar ratio={days / 30} label={copy.settings.recorded(days)} /></View>
+        </View>
+      </Paper>
+      {bySource.length ? (
+        <>
+          <SectionTitle>{copy.settings.bySource}</SectionTitle>
+          <Paper>
+            {bySource.map(([source, n]) => (
+              <ListRow key={source} title={copy.settings.source[source as keyof typeof copy.settings.source] ?? source} right={<Txt tabular>{n}</Txt>} />
+            ))}
+          </Paper>
+        </>
+      ) : <EmptyState icon="ChartLine" text={copy.settings.usageEmpty} />}
     </Screen>
   );
 }

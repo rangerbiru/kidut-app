@@ -33,7 +33,7 @@ SplashScreen.preventAutoHideAsync();
 const appRoutes = [
   'beranda', 'transaksi/index', 'dompet/[id]', 'tabungan/[id]', 'utang/index', 'belanja/atur',
   'setelan/index', 'setelan/anggota', 'setelan/dompet', 'setelan/kategori', 'setelan/anggaran', 'setelan/rutin', 'setelan/pengingat',
-  'setelan/notifikasi-bank', 'setelan/pengembang', 'setelan/keamanan', 'setelan/statistik',
+  'setelan/notifikasi-bank', 'setelan/pengembang', 'setelan/keamanan', 'setelan/statistik', 'setelan/siklus',
 ];
 
 export default function RootLayout() {

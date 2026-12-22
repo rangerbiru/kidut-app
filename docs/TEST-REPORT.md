@@ -17,3 +17,7 @@ Dicek lewat screenshot (`shots/`, tidak di-commit), tema gelap saja:
 - Parser bank (14b): diblokir sampai ada sampel notifikasi asli; semua parser mengembalikan null
 - Performa 5000 baris (tombol di Setelan → Pengembang), APK rilis, EAS
 - Critique 30/40 dan audit 16/20 (22 Des 2026), tanpa P0/P1 tersisa; tiga isu P2 dan dua bug font besar sudah diperbaiki, skor belum dihitung ulang
+
+## Putaran 2026-12-22 (perbaikan review detail)
+- `tsc` bersih, `expo lint` exit 0, `jest` 21 suite / 140 tes lulus.
+- Diperiksa di HP (Redmi, Android 15): Beranda, Siklus (baru), Anggota, Anggaran, Pengingat, Notifikasi bank, Rutin, Utang, Dompet, Statistik, Daftar bulanan, Kategori, Keamanan, Pengembang, Tambah (+ lembar tanggal), Laporan — tema terang dan gelap, font 130%. Bukti: `shots/r2/`.

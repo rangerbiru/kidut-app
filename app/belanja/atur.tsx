@@ -12,7 +12,7 @@ import { errorText } from '@/features/authError';
 import { ensureShoppingCycle } from '@/services/shopping-cycle';
 import { useSnackbar } from '@/store/snackbar';
 import { size, space, useTheme } from '@/theme';
-import { Button, Chip, haptic, Icon, ListRow, Money, Screen, Sheet, TextField, Txt } from '@/ui';
+import { Button, Chip, EmptyState, haptic, Icon, ListRow, Money, Paper, Screen, Sheet, TextField, Txt } from '@/ui';
 
 interface Draft { id?: string; name: string; estimate: number; quantity_note: string; category_id: string | null; default_wallet_id: string | null; sort_order: number }
 
@@ -49,8 +49,8 @@ export default function AturBelanja() {
   };
 
   return (
-    <Screen back title={copy.shopping.manage} footer={<Button label={copy.shopping.addTemplate} onPress={() => setDraft(blank())} />}>
-      {templates.length ? templates.map((t, index) => (
+    <Screen back title={copy.shopping.manage} footer={templates.length ? <Button label={copy.shopping.addTemplate} onPress={() => setDraft(blank())} /> : undefined}>
+      {templates.length ? <Paper style={{ marginTop: space.x2 }}>{templates.map((t, index) => (
         <Sortable key={t.id} index={index} onMove={move}>
           <ListRow
             title={t.name}
@@ -59,7 +59,7 @@ export default function AturBelanja() {
             onPress={() => setDraft(edit(t))}
           />
         </Sortable>
-      )) : <Txt tone="ink2" style={{ paddingHorizontal: space.x5 }}>{copy.shopping.empty}</Txt>}
+      )) }</Paper> : <EmptyState icon="ListChecks" text={copy.shopping.empty} actionLabel={copy.shopping.addTemplate} onAction={() => setDraft(blank())} primary />}
 
       <Sheet visible={!!draft && !price} onClose={() => setDraft(null)} title={draft?.id ? copy.common.edit : copy.shopping.addTemplate}>
         {draft ? (

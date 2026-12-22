@@ -35,7 +35,7 @@ export default function Setelan() {
       <SectionTitle>{s.household}</SectionTitle>
       <Paper>
       {link('Users', s.members, '/setelan/anggota')}
-      {link('CalendarCheck', s.cycleDay, '/setelan/anggota', String(data.startDay))}
+      {link('CalendarCheck', s.cycleDay, '/setelan/siklus', String(data.startDay))}
       </Paper>
       <SectionTitle>{s.money}</SectionTitle>
       <Paper>

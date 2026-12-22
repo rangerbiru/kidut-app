@@ -60,8 +60,8 @@ export function SwitchRow({ title, subtitle, icon, value, onChange, disabled }: 
           disabled={disabled}
           accessibilityLabel={title}
           onValueChange={(v) => { haptic.select(); onChange(v); }}
-          trackColor={{ false: colors.sunken, true: colors.brand }}
-          thumbColor={value ? colors.onBrand : colors.ink3}
+          trackColor={{ false: withAlpha(colors.ink3, alpha.scrim), true: colors.brand }}
+          thumbColor={value ? colors.onBrand : disabled ? colors.line : colors.ink2}
         />
       }
     />
