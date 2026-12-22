@@ -5,7 +5,7 @@ export const radius = { stamp: 6, sm: 8, md: 12, lg: 16, xl: 24, full: 999 } as 
 
 export const stroke = { hair: 1, focus: 2 } as const;
 
-export const icon = { source: 12, status: 16, row: 20, md: 24, plus: 28 } as const;
+export const icon = { source: 12, status: 16, row: 20, md: 24, plus: 28, empty: 48 } as const;
 
 export const size = {
   touch: 44,
@@ -32,5 +32,5 @@ export const size = {
   caret: 2,
   digitCode: 48,
   barThin: 8,
-  trendHeight: 140,
+  trendHeight: 120,
 } as const;

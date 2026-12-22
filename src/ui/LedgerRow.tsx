@@ -45,7 +45,7 @@ export function LedgerRow(p: LedgerRowProps) {
         ));
   }, [p.isNew, reduced, t]);
 
-  const bg = useAnimatedStyle(() => ({ backgroundColor: interpolateColor(t.value, [0, 1], [colors.paper, colors.brandTint]) }));
+  const bg = useAnimatedStyle(() => ({ backgroundColor: interpolateColor(t.value, [0, 1], [colors.surface, colors.brandTint]) }));
   const dot = useAnimatedStyle(() => ({ opacity: t.value }));
 
   const entering = !p.isNew && !p.isRestored

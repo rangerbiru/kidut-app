@@ -12,7 +12,7 @@ import { byId, groupByDay, ownerOf } from '@/data/queries/select';
 import type { Tx } from '@/data/rows';
 import { CyclePicker } from '@/features/CyclePicker';
 import { TxRow } from '@/features/ledger';
-import { space } from '@/theme';
+import { radius, size, space, stroke, useTheme } from '@/theme';
 import { Button, Chip, DayHeader, EmptyState, ListRow, Screen, Sheet, TextField, Txt } from '@/ui';
 
 type Filter = 'owner' | 'wallet' | 'category' | 'kind';
@@ -22,6 +22,7 @@ type Item = { type: 'day'; day: string; total: number } | { type: 'tx'; tx: Tx }
 export default function Riwayat() {
   const data = useData();
   const [cycle, setCycle] = useState(data.cycle);
+  const { colors } = useTheme();
   const [search, setSearch] = useState('');
   const [filters, setFilters] = useState<Filters>({});
   const [open, setOpen] = useState<Filter | null>(null);
@@ -58,13 +59,16 @@ export default function Riwayat() {
     kind: { all: copy.history.allKinds, list: (['keluar', 'masuk', 'pindah'] as const).map((k) => ({ id: k, label: copy.kind[k] })) },
   };
   const choose = (id: string | undefined) => { setFilters((f) => ({ ...f, [open!]: id })); setOpen(null); };
+  // panel setinggi isinya (maks. sisa layar), bukan kotak kosong penuh
+  const dayCount = items.filter((i) => i.type === 'day').length;
+  const panelHeight = items.length ? (items.length - dayCount) * size.rowMin + dayCount * size.touch + space.x2 : size.touch * 6;
   const filtered = !!query || Object.values(filters).some(Boolean);
 
   return (
     <Screen title={copy.history.title} back scroll={false}>
       <CyclePicker cycle={cycle} canNext={cycle.start < data.cycle.start} onShift={(by) => setCycle(shiftCycle(cycle, by, data.startDay))} />
       <View style={{ paddingHorizontal: space.x5, paddingVertical: space.x2 }}>
-        <TextField label={copy.history.search} value={search} onChangeText={setSearch} autoCapitalize="none" />
+        <TextField bare label={copy.history.search} value={search} onChangeText={setSearch} autoCapitalize="none" />
       </View>
       <View>
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: space.x5, gap: space.x2 }}>
@@ -77,6 +81,7 @@ export default function Riwayat() {
       <Txt variant="caption" tone="ink2" tabular style={{ paddingHorizontal: space.x5, paddingVertical: space.x2 }}>
         {hidden ? copy.a11y.hiddenAmount : copy.history.summary(format(sum.in), format(sum.out))}
       </Txt>
+      <View style={{ height: panelHeight, flexShrink: 1, marginHorizontal: space.x4, marginBottom: space.x3, backgroundColor: colors.surface, borderColor: colors.line, borderWidth: stroke.hair, borderRadius: radius.lg, overflow: 'hidden' }}>
       <FlashList
         data={items}
         keyExtractor={(i) => (i.type === 'day' ? i.day : i.tx.id)}
@@ -86,11 +91,12 @@ export default function Riwayat() {
             ? <DayHeader label={dayLabel(item.day, data.today)} total={item.total} hidden={hidden} />
             : <TxRow tx={item.tx} categories={categories} wallets={wallets} />
         }
-        contentContainerStyle={{ paddingBottom: space.x8 }}
+        contentContainerStyle={{ paddingBottom: space.x2 }}
         ListEmptyComponent={
-          <EmptyState text={copy.history.none} actionLabel={filtered ? copy.common.clearFilter : undefined} onAction={() => { setFilters({}); setSearch(''); }} />
+          <EmptyState icon="Receipt" text={copy.history.none} actionLabel={filtered ? copy.common.clearFilter : undefined} onAction={() => { setFilters({}); setSearch(''); }} />
         }
       />
+      </View>
       <Sheet visible={!!open} onClose={() => setOpen(null)} title={open ? options[open].all : ''}>
         <View>
           {open ? <ListRow title={options[open].all} onPress={() => choose(undefined)} /> : null}

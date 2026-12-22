@@ -12,6 +12,7 @@ export * from './LedgerRow';
 export * from './ListRow';
 export * from './Money';
 export * from './Notice';
+export * from './Paper';
 export * from './OwnerStamp';
 export * from './PressScale';
 export * from './ProgressBar';

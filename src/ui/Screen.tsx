@@ -53,7 +53,7 @@ export function Header({ title, back, right }: { title?: string; back?: boolean;
 
 export function SectionTitle({ children }: { children: string }) {
   return (
-    <Txt variant="heading" accessibilityRole="header" style={{ paddingHorizontal: space.x5, paddingTop: space.x8, paddingBottom: space.x3 }}>
+    <Txt variant="heading" accessibilityRole="header" style={{ paddingHorizontal: space.x5, paddingTop: space.x6, paddingBottom: space.x2 }}>
       {children}
     </Txt>
   );

@@ -10,15 +10,17 @@ export interface TextFieldProps extends TextInputProps {
   /** tampilkan tombol mata untuk kata sandi */
   secret?: boolean;
   secretLabels?: { show: string; hide: string };
+  /** tanpa label terlihat (label tetap dibaca pembaca layar dan jadi placeholder) */
+  bare?: boolean;
 }
 
-export function TextField({ label, error, secret, secretLabels, style, editable = true, ...rest }: TextFieldProps) {
+export function TextField({ label, error, secret, secretLabels, bare, style, editable = true, ...rest }: TextFieldProps) {
   const { colors } = useTheme();
   const [focused, setFocused] = useState(false);
   const [shown, setShown] = useState(false);
   return (
     <View style={{ gap: space.x1 }}>
-      <Txt variant="label" tone="ink2">{label}</Txt>
+      {bare ? null : <Txt variant="label" tone="ink2">{label}</Txt>}
       <View
         style={{
           flexDirection: 'row', alignItems: 'center', backgroundColor: colors.sunken, borderRadius: radius.sm,
@@ -30,6 +32,7 @@ export function TextField({ label, error, secret, secretLabels, style, editable 
           editable={editable}
           accessibilityLabel={label}
           secureTextEntry={secret && !shown}
+          placeholder={bare ? label : rest.placeholder}
           placeholderTextColor={colors.ink3}
           selectionColor={colors.brand}
           onFocus={(e) => { setFocused(true); rest.onFocus?.(e); }}

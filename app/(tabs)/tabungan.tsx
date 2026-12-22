@@ -9,7 +9,7 @@ import { useData } from '@/data/queries/DataProvider';
 import { byId } from '@/data/queries/select';
 import { GoalSheet } from '@/features/GoalSheet';
 import { space, stroke, useTheme } from '@/theme';
-import { Button, Icon, Notice, PressScale, ProgressBar, Screen, Txt } from '@/ui';
+import { Button, EmptyState, Icon, Notice, Paper, PressScale, ProgressBar, Screen, Txt } from '@/ui';
 
 export default function Tabungan() {
   const data = useData();
@@ -29,18 +29,19 @@ export default function Tabungan() {
   const openDebts = data.debts.filter((d) => !d.settled_at).length;
 
   return (
-    <Screen title={copy.savings.title} footer={<Button label={copy.savings.create} onPress={() => setCreating(true)} />}>
+    <Screen title={copy.savings.title} footer={goals.length ? <Button label={copy.savings.create} onPress={() => setCreating(true)} /> : undefined}>
       <View style={{ paddingHorizontal: space.x5, paddingTop: space.x2, gap: space.x3 }}>
         {goals.length ? (
           <Txt>
             {copy.savings.sentence(money(goals.reduce((s, g) => s + g.plan.saved, 0)), goals.length)}
             {needed ? ` ${copy.savings.needs(money(needed))}` : ''}
           </Txt>
-        ) : <Txt tone="ink2">{copy.savings.empty}</Txt>}
+        ) : null}
         {warning && !hidden ? <Notice tone="warn" text={copy.savings.warning(format(warning.needed), format(warning.usual))} /> : null}
       </View>
 
-      <View style={{ paddingTop: space.x4 }}>
+      {goals.length ? null : <EmptyState icon="PiggyBank" text={copy.savings.empty} actionLabel={copy.savings.create} onAction={() => setCreating(true)} primary />}
+      <Paper style={{ marginTop: space.x4, display: goals.length ? 'flex' : 'none' }}>
         {goals.map(({ goal, plan }) => {
           const p = partsOf(goal.target_date);
           const due = `${MONTHS[p.m - 1]} ${p.y}`;
@@ -65,8 +66,8 @@ export default function Tabungan() {
             </PressScale>
           );
         })}
-      </View>
-      <Button variant="ghost" label={copy.savings.debts(openDebts)} onPress={() => router.push('/utang')} style={{ alignSelf: 'flex-start', marginLeft: space.x2 }} />
+      </Paper>
+      <Button variant="ghost" label={copy.savings.debts(openDebts)} onPress={() => router.push('/utang')} style={{ alignSelf: 'center', marginTop: space.x2 }} />
       <GoalSheet visible={creating} onClose={() => setCreating(false)} />
     </Screen>
   );

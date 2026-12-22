@@ -19,7 +19,7 @@ import { useSnackbar } from '@/store/snackbar';
 import { icon as iconSize, radius, size, space, stroke, useTheme } from '@/theme';
 import {
   Button, DayHeader, haptic, Icon, IconButton, LedgerRow, ListRow, Money, OwnerStamp, PressScale, ProgressBar, Screen,
-  SectionTitle, Sheet, SyncStatus, Txt,
+  Paper, SectionTitle, Sheet, SyncStatus, Txt,
 } from '@/ui';
 
 export default function Beranda() {
@@ -54,28 +54,29 @@ export default function Beranda() {
         <IconButton icon={hidden ? 'EyeSlash' : 'Eye'} accessibilityLabel={hidden ? copy.home.show : copy.home.hide} onPress={() => setKv('hideAmounts', hidden ? '0' : '1')} />
       </View>
 
-      <Sentence hidden={hidden} onDetail={() => setDetail(true)} />
-      <Owners hidden={hidden} onPick={(id) => setOwnerSheet({ id })} />
+      <Paper style={{ marginTop: space.x2 }}>
+        <Sentence hidden={hidden} onDetail={() => setDetail(true)} />
+        <Owners hidden={hidden} onPick={(id) => setOwnerSheet({ id })} />
+      </Paper>
 
       {drafts.length ? <Drafts drafts={drafts} hidden={hidden} /> : null}
       <NearLimit hidden={hidden} />
 
-      {!recordedToday ? (
-        <View style={{ paddingHorizontal: space.x5, paddingTop: space.x6, gap: space.x3, alignItems: 'flex-start' }}>
-          <Txt tone="ink2">{nihil ? copy.home.nihilDone : copy.home.empty}</Txt>
-          {nihil ? null : <Button variant="secondary" label={copy.home.markNihil} onPress={() => { haptic.success(); markNihil(data.me!.household_id, data.me!.id); }} />}
-        </View>
-      ) : null}
-
-      <View style={{ paddingTop: space.x4 }}>
+      <Paper style={{ marginTop: space.x4 }}>
+        {!recordedToday ? (
+          <View style={{ padding: space.x5, gap: space.x3, alignItems: 'flex-start' }}>
+            <Txt tone="ink2">{nihil ? copy.home.nihilDone : copy.home.empty}</Txt>
+            {nihil ? null : <Button variant="secondary" label={copy.home.markNihil} onPress={() => { haptic.success(); markNihil(data.me!.household_id, data.me!.id); }} />}
+          </View>
+        ) : null}
         {groups.map((g) => (
           <View key={g.day}>
             <DayHeader label={dayLabel(g.day, data.today)} total={g.total} hidden={hidden} />
             {g.rows.map((t) => <TxRow key={t.id} tx={t} categories={categories} wallets={wallets} />)}
           </View>
         ))}
-      </View>
-      <Button variant="ghost" label={copy.home.seeAll} onPress={() => router.push('/transaksi')} style={{ alignSelf: 'flex-start', marginLeft: space.x2 }} />
+      </Paper>
+      <Button variant="ghost" label={copy.home.seeAll} onPress={() => router.push('/transaksi')} style={{ alignSelf: 'center', marginTop: space.x2 }} />
 
       <Breakdown visible={detail} hidden={hidden} onClose={() => setDetail(false)} />
       <OwnerWallets owner={ownerSheet} hidden={hidden} onClose={() => setOwnerSheet(null)} />
@@ -128,7 +129,7 @@ function Sentence({ hidden, onDetail }: { hidden: boolean; onDetail: () => void 
   const s = useSpendable();
   const { colors } = useTheme();
   return (
-    <View style={{ paddingHorizontal: space.x5, paddingTop: space.x4 }}>
+    <View style={{ paddingHorizontal: space.x5, paddingTop: space.x4, paddingBottom: space.x1 }}>
       {s.perHari > 0 ? (
         <>
           <Txt variant="heading" tone="ink2">{copy.home.safeToSpend}</Txt>
@@ -156,16 +157,16 @@ function Owners({ hidden, onPick }: { hidden: boolean; onPick: (id: string | nul
   const balances = useOwnerBalances();
   const { colors } = useTheme();
   return (
-    <View style={{ flexDirection: 'row', flexWrap: 'wrap', paddingHorizontal: space.x5, paddingVertical: space.x3, columnGap: space.x3, borderBottomWidth: stroke.hair, borderBottomColor: colors.line }}>
-      {balances.map(({ ownerId, balance }) => {
+    <View style={{ flexDirection: 'row', borderTopWidth: stroke.hair, borderTopColor: colors.line, backgroundColor: colors.sunken }}>
+      {balances.map(({ ownerId, balance }, i) => {
         const owner = ownerOf(data, ownerId);
         return (
-          <PressScale key={ownerId ?? 'bersama'} onPress={() => onPick(ownerId)} accessibilityRole="button" accessibilityLabel={`${owner.name}, ${hidden ? copy.a11y.hiddenAmount : format(balance)}`} style={{ flexGrow: 1, minHeight: size.touch, gap: space.x1 }}>
+          <PressScale key={ownerId ?? 'bersama'} onPress={() => onPick(ownerId)} accessibilityRole="button" accessibilityLabel={`${owner.name}, ${hidden ? copy.a11y.hiddenAmount : format(balance)}`} style={{ flex: 1, minHeight: size.touch, gap: space.x1, paddingHorizontal: space.x2, paddingVertical: space.x3, borderLeftWidth: i ? stroke.hair : 0, borderLeftColor: colors.line }}>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.x1 }}>
               <OwnerStamp owner={owner.key} initial={owner.initial} />
               <Txt variant="caption" tone="ink2" numberOfLines={1}>{owner.name}</Txt>
             </View>
-            <Money amount={balance} hidden={hidden} roll />
+            <Money amount={balance} size="row" hidden={hidden} roll />
           </PressScale>
         );
       })}

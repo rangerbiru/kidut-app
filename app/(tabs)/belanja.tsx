@@ -13,8 +13,8 @@ import { AmountSheet } from '@/features/AmountSheet';
 import { errorText } from '@/features/authError';
 import { WalletSheet } from '@/features/pickers';
 import { useSnackbar } from '@/store/snackbar';
-import { alpha, icon as iconSize, size, space, useTheme, withAlpha } from '@/theme';
-import { Button, haptic, Icon, IconButton, ListRow, Money, PressScale, Screen, SectionTitle, Sheet, TextField, Txt } from '@/ui';
+import { alpha, icon as iconSize, size, space, stroke, useTheme, withAlpha } from '@/theme';
+import { Button, EmptyState, haptic, Icon, IconButton, ListRow, Money, Paper, PressScale, Screen, SectionTitle, Sheet, TextField, Txt } from '@/ui';
 
 export default function Belanja() {
   const data = useData();
@@ -92,7 +92,7 @@ export default function Belanja() {
       ? `${by?.initial ?? ''} · ${shortDate(todayJakarta(new Date(i.checked_at!)))}`
       : [i.quantity_note, i.template_id ? '' : copy.shopping.extra].filter(Boolean).join(' · ');
     return (
-      <View key={i.id} style={{ flexDirection: 'row', alignItems: 'center', minHeight: size.rowMin, paddingHorizontal: space.x3, backgroundColor: chosen ? withAlpha(colors.brand, alpha.ripple) : undefined }}>
+      <View key={i.id} style={{ flexDirection: 'row', alignItems: 'center', minHeight: size.rowMin, paddingHorizontal: space.x3, borderBottomWidth: stroke.hair, borderBottomColor: colors.line, backgroundColor: chosen ? withAlpha(colors.brand, alpha.ripple) : undefined }}>
         <PressScale
           onPress={() => (checked ? uncheck(i) : selecting ? toggle(i.id) : startPaying([i]))}
           accessibilityRole="checkbox"
@@ -135,17 +135,13 @@ export default function Belanja() {
           )}
         </View>
       ) : (
-        <View style={{ paddingHorizontal: space.x5, paddingTop: space.x2, gap: space.x3, alignItems: 'flex-start' }}>
-          <Txt variant="caption" tone="ink2">{data.cycle.label}</Txt>
-          <Txt tone="ink2">{copy.shopping.empty}</Txt>
-          <Button variant="secondary" label={copy.shopping.manage} onPress={() => router.push('/belanja/atur')} />
-        </View>
+        <EmptyState icon="ShoppingCart" text={copy.shopping.empty} actionLabel={copy.shopping.manage} onAction={() => router.push('/belanja/atur')} primary />
       )}
       {pending.length ? <SectionTitle>{copy.shopping.pending}</SectionTitle> : null}
-      {pending.map(row)}
-      <Button variant="ghost" icon="Plus" label={copy.shopping.addItem} onPress={() => setAdding(true)} style={{ alignSelf: 'flex-start', marginLeft: space.x2 }} />
+      {pending.length ? <Paper>{pending.map(row)}</Paper> : null}
+      <Button variant="ghost" icon="Plus" label={copy.shopping.addItem} onPress={() => setAdding(true)} style={{ alignSelf: 'center', marginTop: space.x2 }} />
       {done.length ? <SectionTitle>{copy.shopping.done}</SectionTitle> : null}
-      {done.map(row)}
+      {done.length ? <Paper>{done.map(row)}</Paper> : null}
 
       {picked.length ? (
         <View style={{ padding: space.x5, gap: space.x2 }}>
