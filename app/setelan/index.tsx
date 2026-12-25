@@ -55,7 +55,7 @@ export default function Setelan() {
       {link('DotsThreeCircle', s.categories, '/setelan/kategori')}
       {link('ChartBar', s.budgets, '/setelan/anggaran')}
       {link('ArrowsClockwise', s.recurring, '/setelan/rutin')}
-      {link('Scales', s.debts, '/utang')}
+      {link('Scales', s.debts, '/utang', String(data.debts.filter((d) => !d.settled_at).length || '') || undefined)}
       </Paper>
       <SectionTitle>{s.auto}</SectionTitle>
       <Paper>

@@ -26,7 +26,6 @@ export default function Tabungan() {
   const active = goals.filter((g) => isActiveGoal(g.goal));
   const needed = active.reduce((s, g) => s + g.plan.perCycle, 0);
   const warning = savingsWarning(needed, active.map((g) => g.goal.wallet_id), data.transactions, data.today, data.startDay);
-  const openDebts = data.debts.filter((d) => !d.settled_at).length;
 
   return (
     <Screen title={copy.savings.title} right={<SettingsButton />} footer={goals.length ? <Button label={copy.savings.create} onPress={() => setCreating(true)} /> : undefined}>
@@ -67,7 +66,6 @@ export default function Tabungan() {
           );
         })}
       </Paper>
-      <Button variant="ghost" label={copy.savings.debts(openDebts)} onPress={() => router.push('/utang')} style={{ alignSelf: 'center', marginTop: space.x2 }} />
       <GoalSheet visible={creating} onClose={() => setCreating(false)} />
     </Screen>
   );

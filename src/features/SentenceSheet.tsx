@@ -51,7 +51,7 @@ function Body({ defaultWallet, onClose, onUse }: SentenceSheetProps) {
         placeholder={copy.add.sentenceHint}
         placeholderTextColor={colors.ink3}
         accessibilityLabel={copy.add.sentence}
-        style={[typeScale.body, { minHeight: size.button, color: colors.ink, backgroundColor: colors.sunken, borderRadius: radius.sm, paddingHorizontal: space.x3 }]}
+        style={[typeScale.body, { minHeight: size.button, color: colors.ink, backgroundColor: colors.sunken, borderRadius: radius.sm, paddingHorizontal: space.x3, paddingVertical: 0, lineHeight: undefined, includeFontPadding: false, textAlignVertical: 'center' }]}
       />
       <Txt variant="caption" tone="ink3">{copy.add.sentenceTip}</Txt>
       {text.trim() ? (

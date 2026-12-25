@@ -25,7 +25,7 @@ import { useSnackbar } from '@/store/snackbar';
 import { useUi } from '@/store/ui';
 import { distance, duration, icon as iconSize, radius, size, space, timing, type as typeScale, useTheme } from '@/theme';
 import {
-  Button, CategoryTile, Chip, haptic, Icon, IconButton, Keypad, Money, OwnerStamp, PressScale, Segmented, Sheet, Skeleton, Txt,
+  Button, CategoryTile, Chip, haptic, Icon, IconButton, Keypad, Money, OwnerStamp, Segmented, Sheet, Skeleton, Txt,
 } from '@/ui';
 
 interface Form {
@@ -242,7 +242,7 @@ function Editor({ params, editing }: { params: Params; editing?: Tx }) {
   const title = draft ? copy.add.draftTitle : copy.add.editTitle;
 
   return (
-    <KeyboardAvoidingView behavior="padding" style={{ flex: 1, backgroundColor: colors.paper, paddingTop: insets.top, paddingBottom: (typingNote ? 0 : insets.bottom) + space.x2 }}>
+    <KeyboardAvoidingView behavior="padding" style={{ flex: 1, backgroundColor: colors.paper, paddingTop: insets.top, paddingBottom: (typingNote ? 0 : insets.bottom) + space.x6 }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.x2, paddingHorizontal: space.x3, minHeight: size.button }}>
         <IconButton icon="X" accessibilityLabel={copy.common.close} onPress={close} />
         <View style={{ flex: 1 }}>
@@ -250,21 +250,13 @@ function Editor({ params, editing }: { params: Params; editing?: Tx }) {
         </View>
         {editing ? (
           <IconButton icon="Trash" tone="danger" accessibilityLabel={copy.common.delete} onPress={removeCurrent} />
-        ) : <View style={{ width: size.touch }} />}
+        ) : (
+          // pintasan isi otomatis dari kalimat: ikon kecil, tidak memakan tempat di formulir
+          <IconButton icon="TextAa" tone="brand" accessibilityLabel={copy.add.sentence} onPress={() => setOpen('sentence')} />
+        )}
       </View>
 
       <ScrollView style={{ flex: 1 }} contentContainerStyle={{ flexGrow: 1, justifyContent: 'flex-end', paddingTop: space.x2, paddingBottom: space.x3, gap: space.x4 }} keyboardShouldPersistTaps="handled">
-        {editing ? null : (
-          // pintasan, bukan isian: mengisi seluruh formulir dari satu kalimat
-          <PressScale onPress={() => setOpen('sentence')} accessibilityRole="button" accessibilityLabel={copy.add.sentence} accessibilityHint={copy.add.sentenceExample} style={{ marginHorizontal: space.x5, flexDirection: 'row', alignItems: 'center', gap: space.x3, minHeight: size.touch, paddingVertical: space.x2, paddingHorizontal: space.x3, borderRadius: radius.lg, backgroundColor: colors.brandTint }}>
-            <Icon name="TextAa" size={iconSize.row} color={colors.brand} />
-            <View style={{ flex: 1 }}>
-              <Txt variant="label" tone="brand">{copy.add.sentence}</Txt>
-              <Txt variant="caption" tone="ink2">{copy.add.sentenceExample}</Txt>
-            </View>
-            <Icon name="CaretRight" size={iconSize.status} color={colors.brand} />
-          </PressScale>
-        )}
         {editing ? <View style={{ paddingHorizontal: space.x5 }}><Segmented options={kinds} value={form.kind} onChange={(kind) => patch({ kind, categoryId: null })} /></View> : null}
 
         <View style={{ paddingHorizontal: space.x5 }}>
@@ -333,7 +325,7 @@ function Editor({ params, editing }: { params: Params; editing?: Tx }) {
             placeholderTextColor={colors.ink3}
             selectionColor={colors.brand}
             // tanpa padding bawaan Android dan tanpa lineHeight tetap: teks tidak terpotong di huruf besar
-            style={[typeScale.body, { flex: 1, minHeight: size.button, color: colors.ink, paddingVertical: 0, lineHeight: undefined, textAlignVertical: 'center' }]}
+            style={[typeScale.body, { flex: 1, minHeight: size.button, color: colors.ink, paddingVertical: 0, lineHeight: undefined, includeFontPadding: false, textAlignVertical: 'center' }]}
           />
         </View>
       </ScrollView>
