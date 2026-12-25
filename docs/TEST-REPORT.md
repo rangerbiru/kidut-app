@@ -13,7 +13,7 @@ Dicek lewat screenshot (`shots/`, tidak di-commit), tema gelap saja:
 ## Belum dicek (jujur)
 - Layar Dompet/Utang/Setelan anak dan alur onboarding asli di HP (tema terang dan font 130% sudah dicek di Beranda, Tambah, Laporan, Riwayat, Setelan)
 - Server: migrasi, RLS (`supabase/tests/rls.sql` belum dijalankan), sinkron PowerSync, tes dua HP (M1–M15 butuh server)
-- Widget (gambar pratinjau belum dibuat), notifikasi malam, pendengar notifikasi bank
+- Widget: gambar pratinjau dibuat 25 Des dari render asli (`app/dev/widget`); notifikasi malam, pendengar notifikasi bank
 - Parser bank (14b): diblokir sampai ada sampel notifikasi asli; semua parser mengembalikan null
 - Performa 5000 baris (tombol di Setelan → Pengembang), APK rilis, EAS
 - Critique 30/40 dan audit 16/20 (22 Des 2026), tanpa P0/P1 tersisa; tiga isu P2 dan dua bug font besar sudah diperbaiki, skor belum dihitung ulang

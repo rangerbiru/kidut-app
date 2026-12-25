@@ -33,11 +33,11 @@ const config: ExpoConfig = {
         widgets: [
           {
             name: 'KidutQuick', label: 'Kidut · Catat cepat', minWidth: '110dp', minHeight: '40dp',
-            targetCellWidth: 2, targetCellHeight: 1, description: 'Tombol keluar dan masuk', updatePeriodMillis: 0,
+            targetCellWidth: 2, targetCellHeight: 1, description: 'Tombol keluar dan masuk', updatePeriodMillis: 0, previewImage: './assets/widget/quick.png',
           },
           {
             name: 'KidutSummary', label: 'Kidut · Ringkasan', minWidth: '250dp', minHeight: '110dp',
-            targetCellWidth: 4, targetCellHeight: 2, description: 'Aman dipakai hari ini dan tombol catat', updatePeriodMillis: 1800000,
+            targetCellWidth: 4, targetCellHeight: 2, description: 'Aman dipakai hari ini dan tombol catat', updatePeriodMillis: 1800000, previewImage: './assets/widget/summary.png',
           },
         ],
       },

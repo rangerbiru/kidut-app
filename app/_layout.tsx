@@ -146,6 +146,7 @@ function Gate() {
         </Stack.Protected>
         <Stack.Protected guard={__DEV__ && inApp}>
           <Stack.Screen name="dev/ui" />
+          <Stack.Screen name="dev/widget" />
         </Stack.Protected>
       </Stack>
       <SnackbarHost style={{ bottom: insets.bottom + (inTabs ? size.tabBar : 0) + space.x3 }} />
