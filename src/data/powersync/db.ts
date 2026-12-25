@@ -1,4 +1,4 @@
-import { PowerSyncDatabase } from '@powersync/react-native';
+import { PowerSyncDatabase, SyncStreamConnectionMethod } from '@powersync/react-native';
 import { isSyncConfigured } from '../env';
 import { supabase } from '../supabase';
 import { connector } from './connector';
@@ -17,7 +17,9 @@ export async function startSync(): Promise<boolean> {
   if (!isSyncConfigured || !supabase) return false;
   const { data } = await supabase.auth.getSession();
   if (!data.session) return false;
-  await db.connect(connector);
+  // WebSocket, bukan HTTP streaming: di build pengembangan, HTTP streaming lewat expo/fetch tidak pernah
+  // mendapat respons pertama (timeout 30 detik berulang). WebSocket bawaan React Native tidak bergantung padanya.
+  await db.connect(connector, { connectionMethod: SyncStreamConnectionMethod.WEB_SOCKET });
   return true;
 }
 

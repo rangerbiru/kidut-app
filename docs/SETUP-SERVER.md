@@ -31,7 +31,7 @@ Belum dijalankan: menunggu akun kamu. Nama menu di dashboard bisa sedikit berbed
    - Pakai **Direct connection** dari Supabase (*Connect → Direct connection*), bukan pooler.
    - Host, port 5432, database `postgres`, user `powersync_role`, kata sandi dari langkah A5, SSL `verify-full`.
    - **Test connection** → **Save**.
-3. **Client auth**: aktifkan **Use Supabase Auth**, lalu simpan.
+3. **Client Auth**: aktifkan **Use Supabase Auth** dan pastikan daftar **JWT Audience** berisi `authenticated` (persis kata itu). Kolom JWT secret biarkan kosong bila Supabase memakai kunci ES256/JWKS. Jangan menempel kunci rahasia ke kolom Audience. Galat `PSYNC_S2105 Unexpected "aud"` berarti `authenticated` belum ada.
 4. **Sync Streams** (dulu bernama *Sync rules*): tempel isi `powersync/sync-streams.yaml` → **Validate** → **Deploy**. `sync-rules.yaml` adalah format lama dengan aturan yang sama, hanya untuk instance yang masih memakai Sync Rules.
 5. Salin **Instance URL**.
 

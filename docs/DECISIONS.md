@@ -66,3 +66,8 @@
 
 ## 2026-12-25 — Sync Streams menggantikan Sync Rules
 - Dashboard PowerSync kini memakai Sync Streams (Sync Rules dihentikan bertahap; instance baru hanya Sync Streams mulai 15 Mar 2027). Ditambahkan `powersync/sync-streams.yaml` (`config: edition: 3`, satu stream `household` dengan `auto_subscribe: true`) berisi aturan yang sama dengan `sync-rules.yaml`. SDK `@powersync/react-native` 2.4.4 menerima stream auto-subscribe tanpa perubahan kode (`includeDefaultStreams` bawaan `true`).
+
+## 2026-12-25 — Sinkron PowerSync lewat WebSocket
+- HTTP streaming (bawaan SDK lewat `expo/fetch`) tidak pernah mendapat respons pertama di build pengembangan: "Sync stream connection timed out after 30000ms" berulang, padahal server sehat. `startSync` kini memakai `SyncStreamConnectionMethod.WEB_SOCKET` (opsi resmi SDK, WebSocket bawaan React Native, tanpa dependensi baru). Setelahnya sinkron pertama berhasil.
+- PowerSync hanya disambungkan bila ada sesi Supabase (sebelumnya galat "Not signed in" berulang).
+- Client Auth PowerSync harus menerima audience `authenticated` (token Supabase). Supabase proyek ini memakai kunci ES256 (JWKS), jadi JWT secret tidak perlu diisi.
