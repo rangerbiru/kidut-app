@@ -49,6 +49,11 @@ describe('parseDirection', () => {
     ['Transfer dari NAMA Rp100.000', 'masuk'],
     ['Rekening kredit Rp100.000', 'masuk'],
     ['Rekening debit Rp100.000', 'keluar'],
+    ['Kamu berhasil mengirim Rp50.000 ke NAMA', 'keluar'],
+    ['Kirim uang Rp50.000 berhasil', 'keluar'],
+    ['Kamu telah mengirimkan uang sebesar Rp50.000', 'keluar'],
+    ['Transfer Rp50.000 ke BSI berhasil', 'keluar'],
+    ['Kamu menerima kiriman Rp50.000 dari NAMA', 'masuk'],
   ])('%s → %s', (text, kind) => {
     expect(parseDirection(text)).toBe(kind);
   });

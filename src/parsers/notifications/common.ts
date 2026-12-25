@@ -43,8 +43,10 @@ export function parseAmount(text: string): number | null {
 const DIRECTION: [RegExp, Parsed['kind']][] = [
   [/transfer dari/i, 'masuk'],
   [/transfer ke/i, 'keluar'],
-  [/\b(kirim ke|top ?up ke|berhasil membayar|pembayaran|pembelian|bayar|debit)\b/i, 'keluar'],
-  [/\b(menerima|diterima|uang masuk|kredit|masuk|dari)\b/i, 'masuk'],
+  // "menerima kiriman" adalah uang masuk walau mengandung kata kirim
+  [/\b(menerima|diterima|uang masuk)\b/i, 'masuk'],
+  [/\b(kirim|mengirim|mengirimkan|top ?up ke|berhasil membayar|pembayaran|pembelian|bayar|debit|transfer)\b/i, 'keluar'],
+  [/\b(kredit|masuk|dari)\b/i, 'masuk'],
 ];
 
 export function parseDirection(text: string): Parsed['kind'] | null {
