@@ -188,6 +188,11 @@ export const copy = {
     byCategory: 'Per kategori', byOwner: 'Per orang', trend: 'Tren 6 siklus', classes: 'Kelas online', up: (a: string) => `naik ${a} dari siklus lalu`, down: (a: string) => `turun ${a} dari siklus lalu`,
     same: 'sama dengan siklus lalu', csv: 'Ekspor CSV', pdf: 'Ekspor PDF', empty: 'Belum ada transaksi di siklus ini.', budget: (a: string) => `anggaran ${a}`, overBudget: 'lewat anggaran',
     bar: (label: string, income: string, out: string) => `${label}: masuk ${income}, keluar ${out}`,
+    summary: 'Ringkasan', outLabel: 'Keluar', vsLast: (pct: number) => `${pct > 0 ? '+' : '−'}${Math.abs(pct)}% dari siklus lalu`, sameLast: 'sama dengan siklus lalu',
+    dayOf: (day: number, length: number) => `Hari ke-${day} dari ${length}`, days: (n: number) => `${n} hari`, avg: (amount: string) => `rata-rata keluar ${amount}/hari`,
+    biggest: 'Pengeluaran terbesar', share: (pct: number) => `${pct}% dari pengeluaran`, inShort: (a: string) => `masuk ${a}`,
+    showAll: (n: number) => `Lihat semua kategori (${n})`, showLess: 'Tampilkan lebih sedikit', trendAvg: (a: string) => `Rata-rata keluar 6 siklus ${a}`,
+    exportTitle: 'Ekspor laporan', exportHint: 'Berisi transaksi final di siklus yang sedang dilihat.',
   },
   export: {
     columns: ['Tanggal', 'Jenis', 'Status', 'Nominal', 'Dompet', 'Ke dompet', 'Pemilik', 'Kategori', 'Catatan', 'Dicatat oleh', 'Sumber'],

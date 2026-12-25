@@ -98,3 +98,9 @@
 - Pemilik menyetujui `expo-image-picker` dan penyimpanan tersinkron. Kolom `members.avatar_url` + bucket Storage publik `avatars` (path `<household_id>/<member_id>-<waktu>.jpg`, hanya anggota rumah tangga yang boleh menulis): `supabase/migrations/20261225000000_avatars.sql`.
 - Offline-first: foto disalin ke folder aplikasi dan langsung tampil (kv `avatarLocal:<id>`), diunggah saat ada internet (dicoba ulang di perawatan berkala), lalu `avatar_url` tersinkron ke pasangan.
 - `OwnerStamp` menampilkan foto bulat bila ada (cincin tipis warna pemilik tetap ada), inisial bila tidak. Layar baru Setelan → Profil (foto + nama); nama dipindah dari Anggota ke Profil. Foto di kepala Beranda membuka Profil.
+
+## 2026-12-25 — Laporan dibenahi (critique 22/40)
+- Ringkasan berbentuk kalimat diganti baris buku kas: Masuk, Keluar (masing-masing dengan perbandingan persen dari siklus lalu), lalu Sisa/Kurang, plus "Hari ke-x dari y · rata-rata keluar Rp …/hari".
+- Kategori menampilkan persen dan anggaran di keterangan, 5 teratas lalu "Lihat semua". Bagian baru "Pengeluaran terbesar" (3 transaksi). Per orang: foto, bagian dari pengeluaran, masuk, dan angka keluar rata kanan.
+- Tren 6 siklus hanya tampil bila ada data, dengan rata-rata keluar. Tombol ekspor pindah ke ikon di kepala layar (lembar CSV/PDF), tidak lagi memakan ruang di bawah.
+- Fungsi baru di domain/report: `change`, `perDay`, `biggest` (diuji).

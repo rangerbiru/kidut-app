@@ -4,95 +4,147 @@ import { View } from 'react-native';
 import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue, withTiming } from 'react-native-reanimated';
 import Svg, { Rect } from 'react-native-svg';
 import { copy } from '@/copy/id';
-import { shiftCycle } from '@/domain/cycle';
+import { cycleProgress, shiftCycle } from '@/domain/cycle';
 import { format, formatShort } from '@/domain/money';
-import { byCategory, byOwner, cycleTrend, totals } from '@/domain/report';
+import { biggest, byCategory, byOwner, change, cycleTrend, perDay, totals } from '@/domain/report';
 import { useData } from '@/data/queries/DataProvider';
-import { ownerOf } from '@/data/queries/select';
+import { byId, ownerOf } from '@/data/queries/select';
 import { errorText } from '@/features/authError';
 import { CyclePicker } from '@/features/CyclePicker';
+import { TxRow } from '@/features/ledger';
 import { exportCsv, exportPdf } from '@/services/export';
 import { useSnackbar } from '@/store/snackbar';
 import { duration, easeOut, hueOf, hues, icon as iconSize, radius, size, space, stroke, useTheme } from '@/theme';
-import { Button, EmptyState, HueIcon, Money, OwnerStamp, Paper, PressScale, Screen, SectionTitle, SettingsButton, Txt } from '@/ui';
+import { Button, EmptyState, HueIcon, IconButton, Money, OwnerStamp, Paper, PressScale, Screen, SectionTitle, SettingsButton, Sheet, Txt } from '@/ui';
+
+const TOP_CATEGORIES = 5;
 
 export default function Laporan() {
-  const { scheme } = useTheme();
+  const { colors, scheme } = useTheme();
   const data = useData();
   const [cycle, setCycle] = useState(data.cycle);
+  const [allCategories, setAllCategories] = useState(false);
+  const [exporting, setExporting] = useState(false);
   const hidden = data.kv.hideAmounts === '1';
   const money = (n: number) => (hidden ? copy.widget.hidden : format(n));
   const sum = totals(data.transactions, cycle);
+  const last = totals(data.transactions, shiftCycle(cycle, -1, data.startDay));
   const spending = byCategory(data.transactions, cycle, 'keluar');
   const owners = byOwner(data.transactions, cycle, data.wallets);
+  const isCurrent = cycle.start === data.cycle.start;
+  const progress = isCurrent ? cycleProgress(data.today, data.startDay) : cycleProgress(cycle.end, data.startDay);
+  const daily = perDay(sum.out, progress.day);
   const top = Math.max(1, ...spending.map((c) => Math.max(c.amount, data.budgets.find((b) => b.category_id === c.category_id)?.amount ?? 0)));
-  const ownerTop = Math.max(1, ...Object.values(owners).map((o) => o.in + o.out));
-  const endToday = cycle.start === data.cycle.start ? data.today : cycle.end;
+  const endToday = isCurrent ? data.today : cycle.end;
   const trend = cycleTrend(data.transactions, endToday, 6, data.startDay);
+  const trendHasData = trend.some((t) => t.in > 0 || t.out > 0);
+  const trendAvg = Math.floor(trend.reduce((a, t) => a + t.out, 0) / Math.max(1, trend.filter((t) => t.out > 0).length));
   const classes = data.categories.find((c) => c.system_key === 'kelas_online');
   const classTrend = classes ? cycleTrend(data.transactions.filter((t) => t.category_id === classes.id), endToday, 6, data.startDay) : [];
   const classNow = classTrend[5]?.in ?? 0;
   const classBefore = classTrend[4]?.in ?? 0;
   const empty = sum.in === 0 && sum.out === 0;
+  const shownCategories = allCategories ? spending : spending.slice(0, TOP_CATEGORIES);
+  const big = biggest(data.live, cycle, 3);
+  const categoriesById = byId(data.categories);
+  const walletsById = byId(data.wallets);
 
   const run = (fn: () => Promise<void>) => fn().catch((e) => useSnackbar.getState().show({ message: errorText(e) }));
+  const delta = (now: number, before: number) => {
+    const pct = change(now, before);
+    return pct === null ? null : pct === 0 ? copy.report.sameLast : copy.report.vsLast(pct);
+  };
+
+  // satu baris ringkasan: label kiri, angka rata kanan, perbandingan di bawahnya
+  const line = (label: string, amount: number, note: string | null, tone: 'ink' | 'brand' | 'warn', strong?: boolean) => (
+    <View style={{ flexDirection: 'row', alignItems: 'flex-start', paddingHorizontal: space.x5, paddingVertical: space.x3, gap: space.x3, borderTopWidth: strong ? stroke.hair : 0, borderTopColor: colors.line }}>
+      <View style={{ flex: 1, gap: space.x1 }}>
+        <Txt variant={strong ? 'bodyStrong' : 'body'}>{label}</Txt>
+        {note ? <Txt variant="caption" tone="ink3">{note}</Txt> : null}
+      </View>
+      <Money amount={amount} size={strong ? 'L' : undefined} tone={tone} hidden={hidden} />
+    </View>
+  );
 
   return (
-    <Screen title={copy.tabs.report} right={<SettingsButton />} contentStyle={{ paddingTop: space.x2 }}>
+    <Screen
+      title={copy.tabs.report}
+      right={<>{empty ? null : <IconButton icon="Export" accessibilityLabel={copy.report.exportTitle} onPress={() => setExporting(true)} />}<SettingsButton /></>}
+      contentStyle={{ paddingTop: space.x2 }}
+    >
       <CyclePicker cycle={cycle} canNext={cycle.start < data.cycle.start} onShift={(by) => setCycle(shiftCycle(cycle, by, data.startDay))} />
       {empty ? (
         <EmptyState icon="ChartBar" text={copy.report.empty} actionLabel={copy.common.record} onAction={() => router.push('/tambah')} primary />
       ) : (
         <>
           <Paper style={{ marginTop: space.x3 }}>
-          <Txt variant="heading" tone="ink2" style={{ padding: space.x5 }}>
-            {`${copy.report.in} `}<Txt variant="heading" tone="brand" tabular>{money(sum.in)}</Txt>
-            {`, ${copy.report.out} `}<Txt variant="heading" tabular>{money(sum.out)}</Txt>
-            {`. ${sum.diff >= 0 ? copy.report.rest : copy.report.over} `}
-            <Txt variant="heading" tone={sum.diff >= 0 ? 'brand' : 'warn'} tabular>{money(Math.abs(sum.diff))}</Txt>.
-          </Txt>
+            {line(copy.report.in, sum.in, delta(sum.in, last.in), 'ink')}
+            {line(copy.report.outLabel, sum.out, delta(sum.out, last.out), 'ink')}
+            {line(sum.diff >= 0 ? copy.report.rest : copy.report.over, Math.abs(sum.diff), null, sum.diff >= 0 ? 'brand' : 'warn', true)}
+            <Txt variant="caption" tone="ink2" tabular style={{ paddingHorizontal: space.x5, paddingBottom: space.x4 }}>
+              {`${isCurrent ? copy.report.dayOf(progress.day, progress.length) : copy.report.days(progress.length)} · ${copy.report.avg(hidden ? copy.widget.hidden : `Rp ${formatShort(daily)}`)}`}
+            </Txt>
           </Paper>
 
           {spending.length ? <SectionTitle>{copy.report.byCategory}</SectionTitle> : null}
-          {spending.length ? <Paper>{spending.map((c) => {
-            const category = data.categories.find((x) => x.id === c.category_id);
-            const budget = data.budgets.find((b) => b.category_id === c.category_id)?.amount;
-            const over = budget !== undefined && c.amount > budget;
-            return (
-              <View key={c.category_id} style={{ paddingHorizontal: space.x5, paddingVertical: space.x3, gap: space.x2 }}>
-                <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.x3 }}>
-                  <HueIcon icon={category?.icon ?? 'Question'} box={size.chip / 1.5} glyph={iconSize.status} />
-                  <Txt style={{ flex: 1 }}>{category?.name ?? copy.common.noCategory}</Txt>
-                  <Money amount={c.amount} hidden={hidden} />
-                </View>
-                <Bar ratio={c.amount / top} marker={budget ? budget / top : undefined} tone={over ? 'danger' : 'brand'} color={over ? undefined : hues[scheme][hueOf(category?.icon ?? 'Question')].fg} />
-                {budget ? <Txt variant="caption" tone={over ? 'danger' : 'ink3'}>{`${copy.report.budget(money(budget))}${over ? ` · ${copy.report.overBudget}` : ''}`}</Txt> : null}
-              </View>
-            );
-          })}</Paper> : null}
+          {spending.length ? (
+            <Paper>
+              {shownCategories.map((c) => {
+                const category = data.categories.find((x) => x.id === c.category_id);
+                const budget = data.budgets.find((b) => b.category_id === c.category_id)?.amount;
+                const over = budget !== undefined && c.amount > budget;
+                return (
+                  <View key={c.category_id} style={{ paddingHorizontal: space.x5, paddingVertical: space.x3, gap: space.x2 }}>
+                    <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.x3 }}>
+                      <HueIcon icon={category?.icon ?? 'Question'} box={size.chip / 1.5} glyph={iconSize.status} />
+                      <View style={{ flex: 1 }}>
+                        <Txt numberOfLines={1}>{category?.name ?? copy.common.noCategory}</Txt>
+                        <Txt variant="caption" tone={over ? 'danger' : 'ink3'} tabular>
+                          {[`${c.percent}%`, budget ? copy.report.budget(money(budget)) : null, over ? copy.report.overBudget : null].filter(Boolean).join(' · ')}
+                        </Txt>
+                      </View>
+                      <Money amount={c.amount} hidden={hidden} />
+                    </View>
+                    <Bar ratio={c.amount / top} marker={budget ? budget / top : undefined} tone={over ? 'danger' : 'brand'} color={over ? undefined : hues[scheme][hueOf(category?.icon ?? 'Question')].fg} />
+                  </View>
+                );
+              })}
+              {spending.length > TOP_CATEGORIES ? (
+                <Button variant="ghost" label={allCategories ? copy.report.showLess : copy.report.showAll(spending.length)} onPress={() => setAllCategories((v) => !v)} />
+              ) : null}
+            </Paper>
+          ) : null}
+
+          {big.length ? <SectionTitle>{copy.report.biggest}</SectionTitle> : null}
+          {big.length ? <Paper>{big.map((t) => <TxRow key={t.id} tx={t} categories={categoriesById} wallets={walletsById} />)}</Paper> : null}
 
           <SectionTitle>{copy.report.byOwner}</SectionTitle>
           <Paper>{Object.entries(owners).map(([id, v]) => {
             const owner = ownerOf(data, id === 'bersama' ? null : id);
+            const share = sum.out ? Math.round((v.out * 100) / sum.out) : 0;
             return (
-              <View key={id} style={{ paddingHorizontal: space.x5, paddingVertical: space.x3, gap: space.x2 }}>
-                <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.x2 }}>
-                  <OwnerStamp owner={owner.key} initial={owner.initial} photo={owner.photo} />
-                  <Txt style={{ flex: 1 }}>{owner.name}</Txt>
+              <View key={id} style={{ flexDirection: 'row', alignItems: 'center', gap: space.x3, paddingHorizontal: space.x5, paddingVertical: space.x3 }}>
+                <OwnerStamp scale="header" owner={owner.key} initial={owner.initial} photo={owner.photo} />
+                <View style={{ flex: 1 }}>
+                  <Txt numberOfLines={1}>{owner.name}</Txt>
+                  <Txt variant="caption" tone="ink3" tabular>{`${copy.report.share(share)} · ${copy.report.inShort(money(v.in))}`}</Txt>
                 </View>
-                <Txt variant="caption" tabular tone="ink2">{`${copy.kind.keluar} ${money(v.out)} · ${copy.report.in} ${money(v.in)}`}</Txt>
-                <View style={{ flexDirection: 'row', width: `${(100 * (v.in + v.out)) / ownerTop}%` }}>
-                  <View style={{ flex: v.out, height: size.barThin }}><Bar ratio={1} tone="ink3" /></View>
-                  <View style={{ flex: v.in, height: size.barThin }}><Bar ratio={1} tone="brand" /></View>
-                </View>
+                <Money amount={v.out} hidden={hidden} />
               </View>
             );
           })}</Paper>
         </>
       )}
 
-      <SectionTitle>{copy.report.trend}</SectionTitle>
-      <Paper flush><Trend points={trend.map((t) => ({ label: t.monthLabel, in: t.in, out: t.out }))} hidden={hidden} /></Paper>
+      {trendHasData ? (
+        <>
+          <SectionTitle>{copy.report.trend}</SectionTitle>
+          <Paper flush>
+            {hidden ? null : <Txt variant="caption" tone="ink2" tabular style={{ paddingHorizontal: space.x5, paddingTop: space.x4 }}>{copy.report.trendAvg(`Rp ${formatShort(trendAvg)}`)}</Txt>}
+            <Trend points={trend.map((t) => ({ label: t.monthLabel, in: t.in, out: t.out }))} hidden={hidden} />
+          </Paper>
+        </>
+      ) : null}
 
       {classNow > 0 || classBefore > 0 ? (
         <>
@@ -109,12 +161,11 @@ export default function Laporan() {
         </>
       ) : null}
 
-      {empty ? null : (
-        <View style={{ paddingHorizontal: space.x5, paddingTop: space.x8, gap: space.x2 }}>
-          <Button variant="secondary" icon="Export" label={copy.report.csv} onPress={() => run(() => exportCsv(data, cycle))} />
-          <Button variant="secondary" icon="Export" label={copy.report.pdf} onPress={() => run(() => exportPdf(data, cycle))} />
-        </View>
-      )}
+      <Sheet visible={exporting} onClose={() => setExporting(false)} title={copy.report.exportTitle}>
+        <Txt tone="ink2">{copy.report.exportHint}</Txt>
+        <Button variant="secondary" icon="FileCsv" label={copy.report.csv} onPress={() => { setExporting(false); run(() => exportCsv(data, cycle)); }} />
+        <Button variant="secondary" icon="FilePdf" label={copy.report.pdf} onPress={() => { setExporting(false); run(() => exportPdf(data, cycle)); }} />
+      </Sheet>
     </Screen>
   );
 }

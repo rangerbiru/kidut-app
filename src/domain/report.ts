@@ -42,3 +42,17 @@ export function cycleTrend(txs: TxLike[], today: LocalDate, n: number, startDay:
     ...c, ...totals(txs, c), monthLabel: MONTHS[partsOf(c.end).m - 1].slice(0, 3),
   }));
 }
+
+/** Persen perubahan dibanding siklus lalu (bulat). Siklus lalu 0 → null: tidak ada pembanding yang jujur. */
+export function change(now: number, before: number): number | null {
+  if (before === 0) return null;
+  return Math.round(((now - before) * 100) / before);
+}
+
+/** Rata-rata pengeluaran per hari yang sudah berjalan. */
+export const perDay = (out: number, days: number): number => (days > 0 ? Math.floor(out / days) : 0);
+
+/** Pengeluaran final terbesar di rentang (tanpa pindah). */
+export function biggest<T extends TxLike>(txs: T[], range: Range, n: number): T[] {
+  return (within(txs, range) as T[]).filter((t) => t.kind === 'keluar').sort((a, b) => b.amount - a.amount).slice(0, n);
+}
