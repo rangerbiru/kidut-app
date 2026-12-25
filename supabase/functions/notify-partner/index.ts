@@ -1,13 +1,13 @@
 // Supabase Edge Function (Deno): kirim push FCM ke HP pasangan saat ada catatan final baru.
 // Dipanggil pemicu database (migrasi 20261226000000_push.sql) dengan body { id } dan header x-kidut-secret.
 //
-// Rahasia (Edge Functions → Secrets):
-//   KIDUT_PUSH_SECRET    sama dengan rahasia Vault 'kidut_push_secret'
-//   FCM_SERVICE_ACCOUNT  isi JSON akun layanan Firebase (Project settings → Service accounts)
+// Rahasia:
+//   Vault 'kidut_push_secret'             dibaca lewat RPC kidut_push_secret() (migrasi 20261227000000)
+//   Edge Functions → Secrets FCM_SERVICE_ACCOUNT  isi JSON akun layanan Firebase
 // SUPABASE_URL dan SUPABASE_SERVICE_ROLE_KEY tersedia otomatis di Edge Functions; kunci ini hanya
 // hidup di server, tidak pernah di aplikasi.
 //
-// Matikan "Verify JWT" untuk fungsi ini: pemanggilnya database, dijaga oleh KIDUT_PUSH_SECRET.
+// Matikan "Verify JWT" untuk fungsi ini: pemanggilnya database, dijaga oleh rahasia di Vault.
 
 import { createClient } from 'jsr:@supabase/supabase-js@2';
 
@@ -56,13 +56,19 @@ async function accessToken(sa: ServiceAccount): Promise<string> {
 }
 
 Deno.serve(async (req) => {
-  const secret = Deno.env.get('KIDUT_PUSH_SECRET');
-  if (!secret || req.headers.get('x-kidut-secret') !== secret) return new Response('forbidden', { status: 403 });
+  const db = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!, { auth: { persistSession: false } });
+
+  // rahasia dibaca dari Vault (satu-satunya salinan), bukan dari Secrets fungsi
+  const given = req.headers.get('x-kidut-secret')?.trim() ?? '';
+  const { data: expected, error: secretError } = await db.rpc('kidut_push_secret');
+  if (secretError || typeof expected !== 'string' || !expected || given !== expected) {
+    console.warn('forbidden', { header: given.length > 0, vault: typeof expected === 'string' && expected.length > 0, rpc: secretError?.message ?? null });
+    return new Response('forbidden', { status: 403 });
+  }
 
   const { id } = await req.json().catch(() => ({ id: null })) as { id: string | null };
   if (!id) return new Response('missing id', { status: 400 });
 
-  const db = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!, { auth: { persistSession: false } });
   const { data: tx } = await db.from('transactions')
     .select('id, household_id, kind, amount, wallet_id, to_wallet_id, category_id, note, created_by, status, deleted_at')
     .eq('id', id).maybeSingle();
@@ -96,7 +102,7 @@ Deno.serve(async (req) => {
           token: t.token,
           notification: msg,
           // tag sama dengan identifier notifikasi lokal: bila keduanya tiba, Android mengganti, bukan menumpuk
-          android: { priority: 'high', notification: { channel_id: 'kidut', tag: `pasangan:${tx.id}` } },
+          android: { priority: 'high', notification: { channel_id: 'kidut-pasangan', tag: `pasangan:${tx.id}` } },
           data: { url: '/aktivitas', tx: tx.id },
         },
       }),

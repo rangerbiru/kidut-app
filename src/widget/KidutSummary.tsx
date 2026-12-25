@@ -8,7 +8,7 @@ import { panelStyle, QuickButton, widgetPalette } from './shared';
 export function KidutSummary({ data, width, height }: { data: WidgetSnapshot; width: number; height: number }) {
   const c = widgetPalette(data.theme);
   const fit = layoutSummary(height, width);
-  const amount = data.hidden ? copy.widget.hidden : format(data.perDay);
+  const amount = data.hidden ? copy.widget.hidden : format(data.shared ?? 0);
   const month = data.hidden
     ? copy.widget.month(copy.widget.hidden, copy.widget.hidden)
     : copy.widget.month(`Rp ${formatShort(data.monthIn)}`, `Rp ${formatShort(data.monthOut)}`);
@@ -16,13 +16,12 @@ export function KidutSummary({ data, width, height }: { data: WidgetSnapshot; wi
     <FlexWidget clickAction="OPEN_URI" clickActionData={{ uri: 'kidut://beranda' }} style={{ ...panelStyle(data.theme), padding: SUMMARY_PAD, justifyContent: 'space-between' }}>
       {fit.showHeader ? (
       <FlexWidget style={{ width: 'match_parent', flexDirection: 'row', justifyContent: 'space-between' }}>
-        <TextWidget text={copy.home.safeToSpend} style={{ fontSize: 13, fontFamily: 'GoogleSans_500Medium', color: c.ink2 }} />
+        <TextWidget text={copy.home.sharedBalance} style={{ fontSize: 13, fontFamily: 'GoogleSans_500Medium', color: c.ink2 }} />
         <TextWidget text={data.cycleLabel} style={{ fontSize: 13, fontFamily: 'GoogleSans_500Medium', color: c.ink2 }} />
       </FlexWidget>
       ) : null}
       <FlexWidget style={{ flexDirection: 'row', alignItems: 'flex-end', flexGap: space.x2 }}>
         <TextWidget text={amount} style={{ fontSize: 24, fontFamily: 'GoogleSans_700Bold', color: c.ink }} />
-        <TextWidget text={copy.widget.perDay} style={{ fontSize: 14, fontFamily: 'GoogleSans_500Medium', color: c.ink }} />
       </FlexWidget>
       {fit.showMonth ? (
       <TextWidget

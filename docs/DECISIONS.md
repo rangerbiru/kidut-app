@@ -115,3 +115,11 @@
 - Pilihan di Setelan → Pengingat → Catatan pasangan (`app_kv.notifyPartner`). Mematikannya juga mencabut token di server.
 - Token dicabut saat keluar akun. `push_tokens` memakai RLS tanpa policy: hanya bisa diakses lewat RPC `register_push_token` / `unregister_push_token`.
 - `google-services.json` opsional di app.config (tanpa berkas itu, build tetap jalan, push mati) dan masuk `.gitignore`.
+
+## 2026-12-25 — Masukan uji 1.0.1
+- **Beranda**: banner utama menampilkan **saldo bersama**, dengan keterangan "Keluar siklus ini" dan sisa hari siklus. Kartu yang menumpang di bawahnya hanya berisi **uang masing-masing**. "Aman dipakai Rp …/hari" dan rinciannya dihapus dari Beranda (alasan pemilik: angka per hari menyesatkan karena pemakaian nyata bisa melebihinya). Widget ringkasan ikut menampilkan saldo bersama (`WidgetSnapshot.shared`). `useSpendable` tetap ada di domain.
+- **Tambah**: `KeyboardAvoidingView behavior="padding"` selalu menimpa `paddingBottom`-nya dengan 0, jadi jarak bawah tidak pernah berlaku dan keypad menempel ke navigasi HP. Jarak dipindah ke View di dalamnya: max(inset bawah, x4) + x4.
+- **Tarik ke bawah** di semua layar bergulir (`Screen`): sambung ulang sinkron bila putus, tunggu unduh/unggah selesai (maks. 8 detik), lalu `runMaintenance`. UI mendapat handler lewat `setRefreshHandler`, supaya tidak bergantung pada layanan.
+- **Push 403**: rahasia pemicu hanya ada di Vault. Fungsi membacanya lewat RPC `kidut_push_secret()` (hanya service_role) dan memangkas spasi. Salinan kedua di Secrets fungsi dihapus.
+- **Saluran notifikasi** `kidut-pasangan` berprioritas HIGH (muncul sebagai pop-up), dipakai notifikasi lokal dan push. Izin notifikasi diminta sekali setelah masuk bila belum ada.
+- **Foto profil memulihkan diri**: bila foto ada di HP tapi `avatar_url` masih kosong, perawatan mengunggah lagi. Unggah tanpa `upsert`. Galat terakhir disimpan dan ditampilkan di Profil dengan tombol "Kirim sekarang".

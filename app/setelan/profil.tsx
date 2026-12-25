@@ -4,11 +4,12 @@ import { View } from 'react-native';
 import { copy } from '@/copy/id';
 import { useData } from '@/data/queries/DataProvider';
 import { ownerOf } from '@/data/queries/select';
-import { removeAvatar, setAvatar } from '@/data/repo/avatar';
+import { getKv } from '@/data/repo/kv';
+import { AVATAR_ERROR, removeAvatar, setAvatar, uploadPendingAvatar } from '@/data/repo/avatar';
 import { updateMember } from '@/data/repo/members';
 import { useSnackbar } from '@/store/snackbar';
 import { space } from '@/theme';
-import { Button, haptic, ListRow, OwnerStamp, Paper, Screen, SectionTitle, TextField, Txt } from '@/ui';
+import { Button, haptic, ListRow, Notice, OwnerStamp, Paper, Screen, SectionTitle, TextField, Txt } from '@/ui';
 
 /** Foto dipotong persegi dan dikompres di pemilih; cukup tajam untuk lingkaran 88 dp. */
 const PICK: ImagePicker.ImagePickerOptions = { mediaTypes: ['images'], allowsEditing: true, aspect: [1, 1], quality: 0.4 };
@@ -42,6 +43,16 @@ export default function Profil() {
     }
   };
 
+  // foto ada di HP ini tapi belum di server: pasangan masih melihat inisial
+  const notSent = !!data.kv[`avatarLocal:${me.id}`] && !me.avatar_url;
+  const resend = async () => {
+    setBusy(true);
+    const ok = await uploadPendingAvatar(me).catch(() => false);
+    setBusy(false);
+    const why = ok ? null : await getKv(AVATAR_ERROR);
+    snackbar({ message: ok ? p.saved : why ? p.sendFailed(why) : p.offline });
+  };
+
   const remove = async () => {
     await removeAvatar(me.id);
     snackbar({ message: p.removed });
@@ -57,6 +68,11 @@ export default function Profil() {
         </View>
       </View>
       <Txt variant="caption" tone="ink3" style={{ paddingHorizontal: space.x5 }}>{p.hint}</Txt>
+      {notSent ? (
+        <View style={{ paddingHorizontal: space.x4, paddingTop: space.x3 }}>
+          <Notice tone="warn" text={p.notSent} actionLabel={p.send} onAction={busy ? undefined : resend} />
+        </View>
+      ) : null}
       <SectionTitle>{p.photo}</SectionTitle>
       <Paper>
         <ListRow icon="ImageSquare" title={p.gallery} chevron onPress={busy ? undefined : () => pick('gallery')} />

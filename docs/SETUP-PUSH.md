@@ -27,20 +27,25 @@ Waktu: sekitar 20 menit. Semua gratis.
    - Hapus contoh kodenya, tempel seluruh isi `supabase/functions/notify-partner/index.ts`, lalu **Deploy**.
 3. Buka fungsi `notify-partner` → **Details/Settings**: matikan **Verify JWT with legacy secret / Enforce JWT verification**, lalu simpan.
    Pemanggilnya database, bukan pengguna. Fungsi ini dijaga oleh rahasia di langkah berikut.
-4. **Edge Functions → Secrets → Add new secret**, dua buah:
-   - `KIDUT_PUSH_SECRET`: rangkaian acak panjang. Buat sendiri di terminal: `openssl rand -hex 32`. Jangan tempel ke obrolan.
-   - `FCM_SERVICE_ACCOUNT`: buka berkas JSON dari langkah 1.3 dengan editor teks, salin **seluruh isinya**, lalu tempel.
-5. **SQL Editor** → jalankan, setelah mengganti dua nilai:
+4. **SQL Editor** → jalankan `supabase/migrations/20261227000000_push_secret.sql`.
+   Fungsi akan membaca rahasia pemicu langsung dari Vault, jadi hanya ada satu salinan.
+5. **Edge Functions → Secrets → Add new secret**: `FCM_SERVICE_ACCOUNT` = **seluruh isi** berkas JSON dari langkah 1.3 (dari `{` sampai `}`).
+   (Secret `KIDUT_PUSH_SECRET` tidak dipakai lagi; boleh dihapus.)
+6. **SQL Editor** → simpan alamat fungsi dan buat rahasia acak langsung di Vault (tanpa disalin ke mana pun):
 
    ```sql
    select vault.create_secret('https://<ID-PROYEK>.supabase.co/functions/v1/notify-partner', 'kidut_push_url');
-   select vault.create_secret('<NILAI KIDUT_PUSH_SECRET YANG SAMA>', 'kidut_push_secret');
+   select vault.create_secret(encode(gen_random_bytes(32), 'hex'), 'kidut_push_secret');
    ```
 
-   `<ID-PROYEK>` ada di Project Settings → General → Reference ID (juga terlihat di alamat Supabase-mu).
+   `<ID-PROYEK>` ada di Project Settings → General → Reference ID.
 
-   Kalau salah ketik, perbaiki dengan:
-   `select vault.update_secret((select id from vault.secrets where name = 'kidut_push_url'), '<nilai benar>');`
+   Bila nama itu sudah ada (pernah dibuat), perbarui saja:
+
+   ```sql
+   select vault.update_secret((select id from vault.secrets where name = 'kidut_push_url'), 'https://<ID-PROYEK>.supabase.co/functions/v1/notify-partner');
+   select vault.update_secret((select id from vault.secrets where name = 'kidut_push_secret'), encode(gen_random_bytes(32), 'hex'));
+   ```
 
 ## 3. Build aplikasi
 
@@ -55,7 +60,7 @@ APK harus dibuat **setelah** `google-services.json` ada di folder proyek. Kalau 
 
 Kalau tidak muncul:
 - **Edge Functions → notify-partner → Logs**:
-  - 403 = rahasia di Vault dan di Secrets tidak sama.
+  - 403 = fungsi belum versi terbaru (tempel ulang `index.ts`), atau migrasi `20261227000000_push_secret.sql` belum dijalankan. Baris `forbidden` di log menyebut mana yang kosong.
   - `no tokens` = HP A belum terdaftar. Buka Kidut sekali dengan internet menyala.
   - `oauth 400` = isi `FCM_SERVICE_ACCOUNT` tidak utuh.
 - **SQL Editor**: `select * from net._http_response order by created desc limit 5;` menunjukkan apakah database berhasil memanggil fungsi.

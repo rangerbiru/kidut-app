@@ -5,7 +5,7 @@ import { KidutSummary } from './KidutSummary';
 export const WIDGETS = ['KidutQuick', 'KidutSummary'] as const;
 
 const empty: WidgetSnapshot = {
-  v: 1, updatedAt: '', hidden: true, perDay: 0, daysLeft: 0, cycleLabel: '', monthIn: 0, monthOut: 0, draftCount: 0, theme: 'light',
+  v: 1, updatedAt: '', hidden: true, perDay: 0, shared: 0, daysLeft: 0, cycleLabel: '', monthIn: 0, monthOut: 0, draftCount: 0, theme: 'light',
 };
 
 /** Ukuran kotak widget dalam dp, dari launcher. Tanpa ukuran → ukuran rancangan (pratinjau). */

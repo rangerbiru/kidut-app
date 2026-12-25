@@ -7,7 +7,7 @@ import { renderKidutWidget } from '@/widget/render';
 
 /** Hanya build development: menggambar widget asli untuk membuat gambar pratinjau (assets/widget). Data contoh. */
 const sample: WidgetSnapshot = {
-  v: 1, updatedAt: '', hidden: false, perDay: 85000, daysLeft: 24, cycleLabel: 'Siklus Januari',
+  v: 1, updatedAt: '', hidden: false, perDay: 85000, shared: 2750000, daysLeft: 24, cycleLabel: 'Siklus Januari',
   monthIn: 7500000, monthOut: 2350000, draftCount: 0, theme: 'light',
 };
 

@@ -11,6 +11,9 @@ import { patchRow } from './base';
  */
 const LOCAL = (memberId: string) => `avatarLocal:${memberId}`;
 const PENDING = 'avatarPending';
+/** Pesan galat unggahan terakhir, untuk ditampilkan di layar Profil. */
+export const AVATAR_ERROR = 'avatarError';
+const ERROR = AVATAR_ERROR;
 
 export async function setAvatar(memberId: string, householdId: string, pickedUri: string) {
   const source = new File(pickedUri);
@@ -22,11 +25,20 @@ export async function setAvatar(memberId: string, householdId: string, pickedUri
   return uploadPendingAvatar();
 }
 
-/** true = foto sudah di server. Aman dipanggil berkali-kali. */
-export async function uploadPendingAvatar(): Promise<boolean> {
+type Me = { id: string; household_id: string; avatar_url: string | null };
+
+/**
+ * true = foto sudah di server. Aman dipanggil berkali-kali.
+ * Selain antrean "pending", juga memulihkan diri: foto ada di HP tapi baris anggota belum punya
+ * avatar_url (unggahan pernah gagal, mis. bucket belum dibuat, atau perubahan ditolak server) → unggah lagi.
+ */
+export async function uploadPendingAvatar(me?: Me): Promise<boolean> {
+  if (!supabase) return false;
   const raw = await getKv(PENDING);
-  if (!raw || !supabase) return false;
-  const { memberId, householdId } = JSON.parse(raw) as { memberId: string; householdId: string };
+  let target: { memberId: string; householdId: string } | null = raw ? (JSON.parse(raw) as { memberId: string; householdId: string }) : null;
+  if (!target && me && !me.avatar_url && (await getKv(LOCAL(me.id)))) target = { memberId: me.id, householdId: me.household_id };
+  if (!target) return false;
+  const { memberId, householdId } = target;
   const uri = await getKv(LOCAL(memberId));
   if (!uri) return false;
   const file = new File(uri);
@@ -35,11 +47,16 @@ export async function uploadPendingAvatar(): Promise<boolean> {
     return false;
   }
   const path = `${householdId}/${memberId}-${Date.now()}.jpg`;
-  const { error } = await supabase.storage.from('avatars').upload(path, await file.arrayBuffer(), { contentType: 'image/jpeg', upsert: true });
-  if (error) return false;
+  // tanpa upsert: nama berkas selalu baru, dan upsert butuh izin baca objek yang tidak diberikan
+  const { error } = await supabase.storage.from('avatars').upload(path, await file.arrayBuffer(), { contentType: 'image/jpeg' });
+  if (error) {
+    await setKv(ERROR, error.message);
+    return false;
+  }
   const { data } = supabase.storage.from('avatars').getPublicUrl(path);
   await patchRow('members', memberId, { avatar_url: data.publicUrl });
   await setKv(PENDING, null);
+  await setKv(ERROR, null);
   return true;
 }
 

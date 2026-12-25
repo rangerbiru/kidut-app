@@ -14,16 +14,20 @@ import { db, startSync } from '@/data/powersync/db';
 import { DataProvider, useData } from '@/data/queries/DataProvider';
 import { approveTransaction } from '@/data/repo/transactions';
 import { useSession } from '@/data/session';
-import { Screen, Skeleton, SnackbarHost } from '@/ui';
+import { setRefreshHandler, Screen, Skeleton, SnackbarHost } from '@/ui';
 import { LockGate } from '@/features/LockScreen';
 import { notifyPartnerActivity } from '@/services/partner-notify';
+import { refreshAll } from '@/services/refresh';
 import { PreparingScreen } from '@/features/PreparingScreen';
 import { registerBackgroundTasks, recordNihil } from '@/services/background';
 import { runMaintenance } from '@/services/maintenance';
-import { setupNotifications } from '@/services/reminders';
+import { askNotificationsOnce, setupNotifications } from '@/services/reminders';
 import { refreshWidget } from '@/services/widget-snapshot';
 import { size, space, ThemeProvider, useTheme } from '@/theme';
 import { listener } from '../modules/kidut-notification-listener';
+
+// tarik-untuk-muat-ulang di semua layar
+setRefreshHandler(refreshAll);
 
 SplashScreen.preventAutoHideAsync();
 
@@ -91,7 +95,7 @@ function Gate() {
   useEffect(() => {
     if (!inApp) return;
     const run = () => runMaintenance().catch((e) => console.warn('perawatan', e));
-    setupNotifications().then(registerBackgroundTasks).then(run).catch((e) => console.warn('notifikasi', e));
+    setupNotifications().then(askNotificationsOnce).then(registerBackgroundTasks).then(run).catch((e) => console.warn('notifikasi', e));
     const app = AppState.addEventListener('change', (s) => { if (s === 'active') run(); });
     const native = listener.onNotification(run);
     const offData = onDataChange(refreshWidget);

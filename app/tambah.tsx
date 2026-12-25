@@ -242,7 +242,10 @@ function Editor({ params, editing }: { params: Params; editing?: Tx }) {
   const title = draft ? copy.add.draftTitle : copy.add.editTitle;
 
   return (
-    <KeyboardAvoidingView behavior="padding" style={{ flex: 1, backgroundColor: colors.paper, paddingTop: insets.top, paddingBottom: (typingNote ? 0 : insets.bottom) + space.x6 }}>
+    // KeyboardAvoidingView "padding" selalu menimpa paddingBottom miliknya sendiri (0 saat keyboard tertutup),
+    // jadi jarak dari tombol navigasi HP dipasang di View di dalamnya.
+    <KeyboardAvoidingView behavior="padding" style={{ flex: 1, backgroundColor: colors.paper }}>
+      <View style={{ flex: 1, paddingTop: insets.top, paddingBottom: typingNote ? space.x2 : Math.max(insets.bottom, space.x4) + space.x4 }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.x2, paddingHorizontal: space.x3, minHeight: size.button }}>
         <IconButton icon="X" accessibilityLabel={copy.common.close} onPress={close} />
         <View style={{ flex: 1 }}>
@@ -360,6 +363,7 @@ function Editor({ params, editing }: { params: Params; editing?: Tx }) {
         <Button variant="secondary" label={copy.add.pin} onPress={() => { markFavorite(me.household_id, me.id, favoriteMenu!, 'pinned'); setFavoriteMenu(null); }} />
         <Button variant="danger" label={copy.add.hide} onPress={() => { markFavorite(me.household_id, me.id, favoriteMenu!, 'hidden'); setFavoriteMenu(null); }} />
       </Sheet>
+      </View>
     </KeyboardAvoidingView>
   );
 }

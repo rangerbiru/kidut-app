@@ -5,10 +5,11 @@ import { copy } from '@/copy/id';
 import { budgetPercent, budgetStatus } from '@/domain/budget';
 import { isLiveWallet } from '@/domain/balance';
 import { cycleProgress } from '@/domain/cycle';
-import { addDays, dayLabel, shortDate } from '@/domain/dates';
+import { addDays, dayLabel } from '@/domain/dates';
 import { format } from '@/domain/money';
+import { totals } from '@/domain/report';
 import { useData } from '@/data/queries/DataProvider';
-import { useBalances, useNearLimit, useOwnerBalances, useSpendable } from '@/data/queries/home';
+import { useBalances, useNearLimit, useOwnerBalances } from '@/data/queries/home';
 import { byId, groupByDay, ledgerProps, ownerOf, walletIcon } from '@/data/queries/select';
 import { setKv } from '@/data/repo/kv';
 import { approveTransaction, deleteTransaction, markNihil, unmarkNihil, restoreTransaction } from '@/data/repo/transactions';
@@ -26,7 +27,6 @@ export default function Beranda() {
   const data = useData();
   const sync = useSyncState();
   const hidden = data.kv.hideAmounts === '1';
-  const [detail, setDetail] = useState(false);
   const [ownerSheet, setOwnerSheet] = useState<{ id: string | null } | null>(null);
   const categories = byId(data.categories);
   const wallets = byId(data.wallets);
@@ -59,7 +59,7 @@ export default function Beranda() {
         <SettingsButton />
       </View>
 
-      <Sentence hidden={hidden} onDetail={() => setDetail(true)} />
+      <Banner hidden={hidden} onPick={() => setOwnerSheet({ id: null })} />
       <Owners hidden={hidden} onPick={(id) => setOwnerSheet({ id })} />
 
       {drafts.length ? <Drafts drafts={drafts} hidden={hidden} /> : null}
@@ -88,7 +88,6 @@ export default function Beranda() {
       </Paper>
       <Button variant="ghost" label={copy.home.seeAll} onPress={() => router.push('/transaksi')} style={{ alignSelf: 'flex-start', marginTop: space.x2, marginLeft: space.x2 }} />
 
-      <Breakdown visible={detail} hidden={hidden} onClose={() => setDetail(false)} />
       <OwnerWallets owner={ownerSheet} hidden={hidden} onClose={() => setOwnerSheet(null)} />
     </Screen>
   );
@@ -135,40 +134,36 @@ function Drafts({ drafts, hidden }: { drafts: Tx[]; hidden: boolean }) {
   );
 }
 
-function Sentence({ hidden, onDetail }: { hidden: boolean; onDetail: () => void }) {
-  const s = useSpendable();
+function Banner({ hidden, onPick }: { hidden: boolean; onPick: () => void }) {
   const data = useData();
+  const balances = useOwnerBalances();
   const { colors } = useTheme();
   const progress = cycleProgress(data.today, data.startDay);
+  const shared = balances.find((b) => b.ownerId === null)?.balance ?? 0;
+  const spent = totals(data.transactions, data.cycle).out;
   // banner hijau brand (sama dengan tombol + di navbar); teks sekunder = onBrand sedikit redup, bukan abu
   const soft = { color: withAlpha(colors.onBrand, alpha.onColor) };
   return (
-    // ruang bawah ekstra: kartu saldo pemilik menumpang di tepi bawah banner
-    <View style={{ marginHorizontal: space.x4, marginTop: space.x2, borderRadius: radius.xl, backgroundColor: colors.brand, overflow: 'hidden', paddingHorizontal: space.x5, paddingTop: space.x5, paddingBottom: space.x10 + space.x4 }}>
+    // ruang bawah ekstra: kartu uang masing-masing menumpang di tepi bawah banner
+    <PressScale
+      onPress={onPick}
+      accessibilityRole="button"
+      accessibilityLabel={`${copy.home.sharedBalance}, ${hidden ? copy.a11y.hiddenAmount : format(shared)}`}
+      accessibilityHint={copy.home.walletsOf(ownerOf(data, null).name)}
+      style={{ marginHorizontal: space.x4, marginTop: space.x2, borderRadius: radius.xl, backgroundColor: colors.brand, overflow: 'hidden', paddingHorizontal: space.x5, paddingTop: space.x5, paddingBottom: space.x10 + space.x4 }}
+    >
       <BannerArt />
-      {s.perHari > 0 ? (
-        <>
-          <Txt variant="heading" tone="onBrand" style={soft}>{copy.home.safeToSpend}</Txt>
-          <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'baseline', gap: space.x2 }}>
-            <Money amount={s.perHari} size="L" hidden={hidden} tone="onBrand" roll />
-            <Txt tone="onBrand">{copy.home.perDay}</Txt>
-          </View>
-        </>
-      ) : (
-        <View style={{ gap: space.x1 }}>
-          <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', columnGap: space.x2 }}>
-            <Icon name="WarningCircle" size={iconSize.row} color={colors.lime} />
-            <Txt variant="heading" tone="onBrand">{copy.home.spent}</Txt>
-          </View>
-          <Txt tone="onBrand" style={soft}>{copy.home.spentHint}</Txt>
-        </View>
-      )}
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.x2 }}>
+        <Txt variant="label" tone="onBrand" style={soft}>{copy.home.sharedBalance}</Txt>
+        <Icon name="CaretRight" size={iconSize.status} color={soft.color} />
+      </View>
+      <Money amount={shared} size="XL" hidden={hidden} tone="onBrand" roll />
+      <Txt tone="onBrand" tabular style={[soft, { marginTop: space.x1 }]}>
+        {copy.home.spentCycle(hidden ? copy.widget.hidden : format(spent))}
+      </Txt>
       <DayStrip day={progress.day} length={progress.length} />
-      <PressScale onPress={onDetail} accessibilityRole="button" accessibilityHint={copy.home.detailTitle} style={{ flexDirection: 'row', alignItems: 'center', gap: space.x2, minHeight: size.touch, alignSelf: 'flex-start' }}>
-        <Txt tone="onBrand" style={[soft, { flexShrink: 1 }]}>{s.perHari > 0 ? copy.home.daysToCycle(s.daysLeft) : copy.home.seeDetail}</Txt>
-        <Icon name="Info" size={iconSize.row} color={colors.onBrand} />
-      </PressScale>
-    </View>
+      <Txt variant="caption" tone="onBrand" style={[soft, { marginTop: space.x2 }]}>{copy.home.daysToCycle(progress.length - progress.day)}</Txt>
+    </PressScale>
   );
 }
 
@@ -202,7 +197,6 @@ function Owners({ hidden, onPick }: { hidden: boolean; onPick: (id: string | nul
   const data = useData();
   const balances = useOwnerBalances();
   const { colors } = useTheme();
-  const shared = balances.find((b) => b.ownerId === null);
   const personal = balances.filter((b) => b.ownerId !== null);
   // dua kolom pribadi tidak muat (huruf besar, layar sempit, saldo sangat besar): tumpuk satu per baris.
   // Lebar nominal diukur, bukan ditebak; kunci ulang saat saldo berubah.
@@ -228,15 +222,9 @@ function Owners({ hidden, onPick }: { hidden: boolean; onPick: (id: string | nul
   const line = { borderColor: colors.line };
 
   return (
-    // kartu putih menumpang di tepi bawah banner: uang bersama selebar kartu, uang pribadi berdua di bawahnya
+    // kartu putih menumpang di tepi bawah banner: uang pribadi masing-masing, berdampingan
     <View style={[{ marginHorizontal: space.x5, marginTop: -space.x10, backgroundColor: colors.surface, borderRadius: radius.lg, borderWidth: stroke.hair, borderColor: colors.line, overflow: 'hidden' }, floating()]}>
-      {shared ? (
-        <PressScale onPress={() => onPick(null)} accessibilityRole="button" accessibilityLabel={a11y(null, shared.balance)} style={{ minHeight: size.touch, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: space.x3, paddingHorizontal: space.x4, paddingVertical: space.x4 }}>
-          {label(null)}
-          <Money amount={shared.balance} size="row" hidden={hidden} roll />
-        </PressScale>
-      ) : null}
-      <View style={[{ flexDirection: stacked ? 'column' : 'row', borderTopWidth: shared ? stroke.hair : 0 }, line]}>
+      <View style={{ flexDirection: stacked ? 'column' : 'row' }}>
         {personal.map(({ ownerId, balance }, i) => (
           <PressScale
             key={ownerId}
@@ -285,31 +273,6 @@ function NearLimit({ hidden }: { hidden: boolean }) {
         );
       })}
     </View>
-  );
-}
-
-function Breakdown({ visible, hidden, onClose }: { visible: boolean; hidden: boolean; onClose: () => void }) {
-  const s = useSpendable();
-  const { colors } = useTheme();
-  const line = (label: string, amount: number, kind?: 'keluar' | 'masuk') => (
-    <View style={{ flexDirection: 'row', justifyContent: 'space-between', gap: space.x3, paddingVertical: space.x1 }}>
-      <Txt tone="ink2" style={{ flex: 1 }}>{label}</Txt>
-      <Money amount={amount} kind={kind} hidden={hidden} />
-    </View>
-  );
-  return (
-    <Sheet visible={visible} onClose={onClose} title={copy.home.detailTitle}>
-      <View>
-        {line(copy.home.uangSiap, s.uangSiap)}
-        {line(copy.home.akanMasuk, s.akanMasuk, 'masuk')}
-        {line(copy.home.tagihan, s.tagihanSisa, 'keluar')}
-        {line(copy.home.tabungan, s.tabunganRencana, 'keluar')}
-        {line(copy.home.belanja, s.belanjaSisa, 'keluar')}
-        <View style={{ height: stroke.hair, backgroundColor: colors.line, marginVertical: space.x2 }} />
-        {line(copy.home.bisa(shortDate(s.cycleEnd)), s.bisaDipakai)}
-        {line(copy.home.divided(s.daysLeft), s.perHari)}
-      </View>
-    </Sheet>
   );
 }
 

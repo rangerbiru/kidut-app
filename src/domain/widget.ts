@@ -6,6 +6,8 @@ export interface WidgetSnapshot {
   updatedAt: string;
   hidden: boolean;
   perDay: number;
+  /** Saldo dompet bersama; snapshot lama belum punya → anggap 0. */
+  shared: number;
   daysLeft: number;
   cycleLabel: string;
   monthIn: number;

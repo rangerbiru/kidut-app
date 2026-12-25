@@ -27,7 +27,8 @@ export const copy = {
   walletKind: { tunai: 'Tunai', bank: 'Bank', ewallet: 'E-wallet', tabungan: 'Tabungan' },
   provider: { bsi: 'BSI', jago: 'Bank Jago', gopay: 'GoPay', dana: 'DANA', shopeepay: 'ShopeePay', lainnya: 'Lainnya' },
   home: {
-    safeToSpend: 'Aman dipakai', perDay: 'sehari.', daysToCycle: (n: number) => `${n} hari lagi siklus baru.`,
+    sharedBalance: 'Saldo bersama', spentCycle: (amount: string) => `Keluar siklus ini ${amount}`,
+    safeToSpend: 'Aman dipakai', perDay: 'sehari.', daysToCycle: (n: number) => (n > 0 ? `${n} hari lagi siklus baru` : 'Siklus baru mulai besok'),
     spent: 'Uang siklus ini sudah habis untuk rencana.', spentHint: 'Kurangi pengeluaran atau tunda tabungan.', seeDetail: 'Lihat rincian',
     detailTitle: 'Dari mana angka ini?', uangSiap: 'Uang di semua dompet', akanMasuk: 'Gaji yang akan masuk', tagihan: 'Tagihan yang belum dibayar',
     tabungan: 'Disisihkan untuk tabungan', belanja: 'Belanja yang belum dibeli', bisa: (date: string) => `Bisa dipakai sampai ${date}`,
@@ -45,6 +46,7 @@ export const copy = {
   profile: {
     title: 'Profil', open: 'Buka profil', photo: 'Foto profil', gallery: 'Pilih dari galeri', camera: 'Ambil foto', remove: 'Hapus foto',
     saved: 'Foto profil diganti.', removed: 'Foto profil dihapus.', offline: 'Foto tersimpan di HP ini. Terkirim ke pasangan begitu ada internet.',
+    notSent: 'Foto ini belum sampai ke HP pasangan.', send: 'Kirim sekarang', sendFailed: (why: string) => `Belum terkirim: ${why}`,
     denied: 'Kidut belum diizinkan membuka galeri atau kamera. Izinkan di pengaturan HP.', hint: 'Foto ini tampil di catatan dan dompet milikmu, juga di HP pasangan.',
   },
   settings: {

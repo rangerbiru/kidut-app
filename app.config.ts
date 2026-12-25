@@ -9,7 +9,7 @@ const config: ExpoConfig = {
   name: 'Kidut',
   slug: 'kidut',
   scheme: 'kidut',
-  version: '1.0.1',
+  version: '1.0.2',
   orientation: 'portrait',
   platforms: ['android'],
   userInterfaceStyle: 'automatic',
@@ -17,7 +17,7 @@ const config: ExpoConfig = {
   runtimeVersion: { policy: 'appVersion' },
   android: {
     package: 'com.kidut.app',
-    versionCode: 2,
+    versionCode: 3,
     // push notification (FCM): file dari Firebase Console, tidak di-commit. Tanpa file ini push mati, sisanya jalan.
     ...(existsSync('./google-services.json') ? { googleServicesFile: './google-services.json' } : {}),
     adaptiveIcon: {

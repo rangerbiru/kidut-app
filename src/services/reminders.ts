@@ -12,6 +12,8 @@ import { getKv, setKv } from '@/data/repo/kv';
 import type { Budget, Debt, Household, Member, Tx, Wallet } from '@/data/rows';
 
 const CHANNEL = 'kidut';
+/** Catatan pasangan: penting dan jarang, jadi tampil sebagai pop-up. Nama sama dengan channel_id push di server. */
+export const PARTNER_CHANNEL = 'kidut-pasangan';
 export const NIGHTLY_CATEGORY = 'kidut-malam';
 export const DRAFT_CATEGORY = 'kidut-draf';
 
@@ -20,6 +22,7 @@ export async function setupNotifications() {
     handleNotification: async () => ({ shouldShowBanner: true, shouldShowList: true, shouldPlaySound: false, shouldSetBadge: false }),
   });
   await Notifications.setNotificationChannelAsync(CHANNEL, { name: copy.appName, importance: AndroidImportance.DEFAULT });
+  await Notifications.setNotificationChannelAsync(PARTNER_CHANNEL, { name: copy.reminder.partner, importance: AndroidImportance.HIGH });
   await Notifications.setNotificationCategoryAsync(NIGHTLY_CATEGORY, [
     { identifier: 'nihil', buttonTitle: copy.notif.nihilAction, options: { opensAppToForeground: false } },
     { identifier: 'catat', buttonTitle: copy.notif.recordAction, options: { opensAppToForeground: true } },
@@ -36,6 +39,17 @@ export async function requestNotificationPermission(): Promise<boolean> {
   return (await Notifications.requestPermissionsAsync()).granted;
 }
 
+/**
+ * Minta izin notifikasi sekali saja setelah masuk, bila belum ada (mis. langkah izin dilewati saat awal).
+ * Tanpa izin, pengingat dan catatan pasangan tidak bisa muncul sama sekali di Android 13+.
+ */
+export async function askNotificationsOnce(): Promise<void> {
+  if ((await Notifications.getPermissionsAsync()).granted) return;
+  if ((await getKv('notifAsked')) === '1') return;
+  await setKv('notifAsked', '1');
+  await Notifications.requestPermissionsAsync();
+}
+
 type Content = { title: string; body: string; categoryIdentifier?: string; data?: Record<string, string> };
 
 const at = (identifier: string, date: Date, content: Content) =>
@@ -44,8 +58,8 @@ const at = (identifier: string, date: Date, content: Content) =>
     trigger: { type: Notifications.SchedulableTriggerInputTypes.DATE, date, channelId: CHANNEL },
   });
 
-export const notifyNow = (content: Content, identifier?: string) =>
-  Notifications.scheduleNotificationAsync({ identifier, content, trigger: { channelId: CHANNEL } });
+export const notifyNow = (content: Content, identifier?: string, channelId: string = CHANNEL) =>
+  Notifications.scheduleNotificationAsync({ identifier, content, trigger: { channelId } });
 
 let running: Promise<void> | null = null;
 let again = false;

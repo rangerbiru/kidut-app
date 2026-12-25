@@ -28,3 +28,4 @@ export * from './SyncStatus';
 export * from './TabBar';
 export * from './TextField';
 export * from './Txt';
+export * from './refresh';

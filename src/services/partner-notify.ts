@@ -4,7 +4,7 @@ import { db } from '@/data/powersync/db';
 import { getKv, setKv } from '@/data/repo/kv';
 import type { Category, Member, Tx, Wallet } from '@/data/rows';
 import { useSession } from '@/data/session';
-import { notifyNow } from './reminders';
+import { notifyNow, PARTNER_CHANNEL } from './reminders';
 
 export const NOTIFIED_KEY = 'activityNotified';
 export const PARTNER_OPTION = 'notifyPartner';
@@ -44,7 +44,7 @@ async function run() {
   const name = (id: string) => members.find((m) => m.id === id)?.display_name ?? copy.common.partner;
   if (fresh.length > MAX_SINGLE) {
     const who = name(fresh[0].created_by);
-    await notifyNow({ title: copy.activity.summaryTitle(who, fresh.length), body: copy.activity.summaryBody, data: { url: '/aktivitas' } }, 'pasangan:ringkas');
+    await notifyNow({ title: copy.activity.summaryTitle(who, fresh.length), body: copy.activity.summaryBody, data: { url: '/aktivitas' } }, 'pasangan:ringkas', PARTNER_CHANNEL);
     return;
   }
   const categories = await db.getAll<Category>('SELECT * FROM categories WHERE household_id = ?', [me.household_id]);
@@ -56,6 +56,6 @@ async function run() {
       category: t.category_id ? categories.find((c) => c.id === t.category_id)?.name ?? null : null,
       from: walletName(t.wallet_id), to: walletName(t.to_wallet_id), note: t.note,
     }, hidden);
-    await notifyNow({ ...msg, data: { url: '/aktivitas', tx: t.id } }, `pasangan:${t.id}`);
+    await notifyNow({ ...msg, data: { url: '/aktivitas', tx: t.id } }, `pasangan:${t.id}`, PARTNER_CHANNEL);
   }
 }

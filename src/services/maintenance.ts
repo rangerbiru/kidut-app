@@ -31,7 +31,7 @@ export async function runMaintenance() {
   await ingestNotifications(household.id, me.id);
   await rescheduleReminders(userId);
   // foto profil yang dipilih saat offline
-  await uploadPendingAvatar().catch(() => false);
+  await uploadPendingAvatar(me).catch(() => false);
   await notifyPartnerActivity().catch(() => undefined);
   await registerPush().catch(() => false);
   await refreshWidgetNow();

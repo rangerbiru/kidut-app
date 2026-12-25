@@ -1,10 +1,11 @@
 import { router } from 'expo-router';
-import type { ReactNode } from 'react';
-import { KeyboardAvoidingView, ScrollView, View, type StyleProp, type ViewStyle } from 'react-native';
+import { useState, type ReactNode } from 'react';
+import { KeyboardAvoidingView, RefreshControl, ScrollView, View, type StyleProp, type ViewStyle } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { copy } from '@/copy/id';
 import { size, space, useTheme } from '@/theme';
 import { IconButton } from './IconButton';
+import { getRefreshHandler } from './refresh';
 import { Txt } from './Txt';
 
 export interface ScreenProps {
@@ -22,6 +23,9 @@ export interface ScreenProps {
 export function Screen({ children, title, back, right, scroll = true, footer, contentStyle }: ScreenProps) {
   const { colors } = useTheme();
   const insets = useSafeAreaInsets();
+  const [refreshing, setRefreshing] = useState(false);
+  const refresh = getRefreshHandler();
+  const onRefresh = refresh ? () => { setRefreshing(true); refresh().finally(() => setRefreshing(false)); } : undefined;
   return (
     <KeyboardAvoidingView behavior="padding" style={{ flex: 1, backgroundColor: colors.paper, paddingTop: insets.top }}>
       {title || back || right ? <Header title={title} back={back} right={right} /> : null}
@@ -29,6 +33,7 @@ export function Screen({ children, title, back, right, scroll = true, footer, co
         <ScrollView
           style={{ flex: 1 }}
           keyboardShouldPersistTaps="handled"
+          refreshControl={onRefresh ? <RefreshControl refreshing={refreshing} onRefresh={onRefresh} colors={[colors.brand]} progressBackgroundColor={colors.surface} tintColor={colors.brand} /> : undefined}
           contentContainerStyle={[{ paddingBottom: space.x8 }, contentStyle]}
         >
           {children}

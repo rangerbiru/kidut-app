@@ -1,3 +1,4 @@
+import { ownerBalance } from '@/domain/balance';
 import { createMMKV } from 'react-native-mmkv';
 import { Appearance } from 'react-native';
 import { cycleOf } from '@/domain/cycle';
@@ -35,7 +36,7 @@ async function build(): Promise<WidgetSnapshot | null> {
   const month = totals(transactions, cycle);
   const preference = usePreferences.getState().theme;
   return widgetSnapshot({
-    now: new Date(), hidden: (await getKv('hideAmounts')) === '1', perDay: s.perHari, daysLeft: s.daysLeft,
+    now: new Date(), hidden: (await getKv('hideAmounts')) === '1', perDay: s.perHari, shared: ownerBalance(null, wallets, transactions), daysLeft: s.daysLeft,
     cycleLabel: cycle.label, monthIn: month.in, monthOut: month.out,
     draftCount: transactions.filter((t) => t.status === 'draf' && !t.deleted_at).length,
     theme: preference === 'system' ? (Appearance.getColorScheme() === 'dark' ? 'dark' : 'light') : preference,
