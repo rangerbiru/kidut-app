@@ -37,3 +37,9 @@
 - **Warna:** 8 rona kategori (`hues`, tanpa oranye dan ungu) dengan rona tetap per ikon (`hueOf`). Dipakai untuk ikon kategori di Tambah, buku kas, laporan (bar per kategori), dan semua ikon baris daftar (`HueIcon`). Panel "Aman dipakai" berlatar `brandTint`; kolom saldo dicelup warna pemiliknya (mengubah aturan "warna pemilik hanya di stempel"). Tab aktif berpil `brandTint`.
 - **Bentuk:** tombol, chip, segmented, tombol ikon membulat penuh; tombol keypad `radius.xl` berisi `sunken`; segmented aktif berwarna brand.
 - Mengubah arah "Buku Kas" di 04-DESIGN-SYSTEM §1 (kertas hangat, satu aksen). CLAUDE.md masih menyebut Plus Jakarta Sans dan kertas hangat; perlu diperbarui pemilik.
+
+## 2026-12-25 — Banner Beranda (permintaan pemilik)
+- Panel "Aman dipakai" kini banner berwarna `brand` (sama dengan tombol + dan tab aktif) dengan latar SVG `BannerArt`: garis buku kas tipis dan tumpukan koin di pojok kanan, plus titik lime. Teks di atasnya `onBrand`; teks sekunder `onBrand` redup (`alpha.onColor`). Peringatan "uang habis" memakai ikon lime, bukan teks oranye (oranye tidak terbaca di atas hijau).
+- Menyimpang dari larangan hero-metric card di 04 §9; atas permintaan pemilik.
+- Nama contoh di build pengembang: Arrafi (suami) dan Wulan (istri). Rumah contoh lama diganti namanya saat aplikasi dibuka (hanya `__DEV__`, hanya ID contoh).
+- Tanda nihil bisa dibatalkan ("Batalkan tanda nihil"), karena salah tekan sebelumnya tidak bisa diurungkan.

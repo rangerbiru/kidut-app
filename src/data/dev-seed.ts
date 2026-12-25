@@ -2,6 +2,7 @@
 import { addDays, jakartaDateTime, todayJakarta } from '@/domain/dates';
 import { db } from './powersync/db';
 import { insert, insertIfMissing, newId, nowIso, write } from './repo/base';
+import { updateMember } from './repo/members';
 import { useSession } from './session';
 
 export const DEV_USER = 'dev-user';
@@ -27,13 +28,21 @@ const categories: [string, 'keluar' | 'masuk', string, string | null, string][] 
   ['Tidak tercatat', 'masuk', 'Question', 'tidak_tercatat', '[]'],
 ];
 
+/** Rumah contoh yang dibuat sebelum 2026-12-25 masih bernama Andi/Rani: ganti ke nama baru. Hanya ID contoh. */
+export async function renameDevMembers() {
+  for (const [id, from, to] of [[SUAMI, 'Andi', 'Arrafi'], [ISTRI, 'Rani', 'Wulan']] as const) {
+    const row = await db.getOptional<{ display_name: string }>('SELECT display_name FROM members WHERE id = ?', [id]);
+    if (row?.display_name === from) await updateMember(id, { display_name: to });
+  }
+}
+
 export async function seedDevHousehold() {
   await db.init();
   await write(async (tx) => {
     const added = await insertIfMissing(tx, 'households', { id: HH, name: 'Rumah contoh', cycle_start_day: 25, invite_code: '482913', created_at: nowIso() });
     if (!added) return;
-    await insert(tx, 'members', { id: SUAMI, household_id: HH, user_id: DEV_USER, display_name: 'Andi', role: 'suami', reminder_time: '21:00', reminder_on: 1 });
-    await insert(tx, 'members', { id: ISTRI, household_id: HH, user_id: 'dev-partner', display_name: 'Rani', role: 'istri', reminder_time: '21:00', reminder_on: 1 });
+    await insert(tx, 'members', { id: SUAMI, household_id: HH, user_id: DEV_USER, display_name: 'Arrafi', role: 'suami', reminder_time: '21:00', reminder_on: 1 });
+    await insert(tx, 'members', { id: ISTRI, household_id: HH, user_id: 'dev-partner', display_name: 'Wulan', role: 'istri', reminder_time: '21:00', reminder_on: 1 });
     const wallets: [string, string | null, string, number][] = [
       ['Tunai Suami', SUAMI, 'tunai', 350_000], ['GoPay', SUAMI, 'ewallet', 420_000], ['BSI', SUAMI, 'bank', 2_100_000],
       ['Tunai Istri', ISTRI, 'tunai', 200_000], ['DANA', ISTRI, 'ewallet', 660_000], ['Rekening Bersama', null, 'bank', 3_950_000],

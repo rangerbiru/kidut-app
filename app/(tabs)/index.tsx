@@ -10,7 +10,7 @@ import { useData } from '@/data/queries/DataProvider';
 import { useBalances, useNearLimit, useOwnerBalances, useSpendable } from '@/data/queries/home';
 import { byId, groupByDay, ledgerProps, ownerOf, walletIcon } from '@/data/queries/select';
 import { setKv } from '@/data/repo/kv';
-import { approveTransaction, deleteTransaction, markNihil, restoreTransaction } from '@/data/repo/transactions';
+import { approveTransaction, deleteTransaction, markNihil, unmarkNihil, restoreTransaction } from '@/data/repo/transactions';
 import type { Tx } from '@/data/rows';
 import { TxRow } from '@/features/ledger';
 import { SwipeRow } from '@/features/SwipeRow';
@@ -19,7 +19,7 @@ import { useSnackbar } from '@/store/snackbar';
 import { alpha, icon as iconSize, radius, size, space, stroke, useTheme, withAlpha } from '@/theme';
 import {
   Button, DayHeader, haptic, Icon, IconButton, LedgerRow, ListRow, Money, OwnerStamp, PressScale, ProgressBar, Screen,
-  Paper, SectionTitle, Sheet, SyncStatus, Txt,
+  BannerArt, Paper, SectionTitle, Sheet, SyncStatus, Txt,
 } from '@/ui';
 
 export default function Beranda() {
@@ -38,7 +38,6 @@ export default function Beranda() {
   const recordedToday = data.live.some((t) => t.status === 'final' && t.occurred_on === data.today && t.created_by === data.me?.id);
   const nihil = data.dayMarks.some((m) => m.day === data.today && m.member_id === data.me?.id);
 
-  const { colors } = useTheme();
   return (
     <Screen>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.x3, paddingLeft: space.x5, paddingRight: space.x2, minHeight: size.button }}>
@@ -51,7 +50,7 @@ export default function Beranda() {
         <IconButton icon="GearSix" accessibilityLabel={copy.home.settings} onPress={() => router.push('/setelan')} />
       </View>
 
-      <Paper style={{ marginTop: space.x2, backgroundColor: colors.brandTint, borderColor: colors.brandTint }}>
+      <Paper style={{ marginTop: space.x2 }}>
         <Sentence hidden={hidden} onDetail={() => setDetail(true)} />
         <Owners hidden={hidden} onPick={(id) => setOwnerSheet({ id })} />
       </Paper>
@@ -63,7 +62,9 @@ export default function Beranda() {
         {!recordedToday ? (
           <View style={{ padding: space.x5, gap: space.x3, alignItems: 'flex-start' }}>
             <Txt tone="ink2">{nihil ? copy.home.nihilDone : copy.home.empty}</Txt>
-            {nihil ? null : <Button variant="secondary" label={copy.home.markNihil} onPress={() => { haptic.success(); markNihil(data.me!.household_id, data.me!.id); }} />}
+            {nihil
+              ? <Button variant="ghost" label={copy.home.unmarkNihil} onPress={() => { haptic.select(); unmarkNihil(data.me!.id); }} style={{ alignSelf: 'flex-start', paddingHorizontal: 0 }} />
+              : <Button variant="secondary" label={copy.home.markNihil} onPress={() => { haptic.success(); markNihil(data.me!.household_id, data.me!.id); }} />}
           </View>
         ) : null}
         {groups.map((g) => (
@@ -125,25 +126,31 @@ function Drafts({ drafts, hidden }: { drafts: Tx[]; hidden: boolean }) {
 function Sentence({ hidden, onDetail }: { hidden: boolean; onDetail: () => void }) {
   const s = useSpendable();
   const { colors } = useTheme();
+  // banner hijau brand (sama dengan tombol + di navbar); teks sekunder = onBrand sedikit redup, bukan abu
+  const soft = { color: withAlpha(colors.onBrand, alpha.onColor) };
   return (
-    <View style={{ paddingHorizontal: space.x5, paddingTop: space.x4, paddingBottom: space.x1 }}>
+    <View style={{ backgroundColor: colors.brand, paddingHorizontal: space.x5, paddingTop: space.x5, paddingBottom: space.x2 }}>
+      <BannerArt />
       {s.perHari > 0 ? (
         <>
-          <Txt variant="heading" tone="ink2">{copy.home.safeToSpend}</Txt>
+          <Txt variant="heading" tone="onBrand" style={soft}>{copy.home.safeToSpend}</Txt>
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'baseline', gap: space.x2 }}>
-            <Money amount={s.perHari} size="L" hidden={hidden} roll />
-            <Txt>{copy.home.perDay}</Txt>
+            <Money amount={s.perHari} size="L" hidden={hidden} tone="onBrand" roll />
+            <Txt tone="onBrand">{copy.home.perDay}</Txt>
           </View>
         </>
       ) : (
-        <>
-          <Txt variant="heading" tone="warn">{copy.home.spent}</Txt>
-          <Txt tone="ink2">{copy.home.spentHint}</Txt>
-        </>
+        <View style={{ gap: space.x1 }}>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.x2 }}>
+            <Icon name="WarningCircle" size={iconSize.row} color={colors.lime} />
+            <Txt variant="heading" tone="onBrand">{copy.home.spent}</Txt>
+          </View>
+          <Txt tone="onBrand" style={soft}>{copy.home.spentHint}</Txt>
+        </View>
       )}
-      <PressScale onPress={onDetail} accessibilityRole="button" accessibilityHint={copy.home.detailTitle} style={{ flexDirection: 'row', alignItems: 'center', gap: space.x2, minHeight: size.touch }}>
-        <Txt tone="ink2" style={{ flexShrink: 1 }}>{s.perHari > 0 ? copy.home.daysToCycle(s.daysLeft) : copy.home.seeDetail}</Txt>
-        <Icon name="Info" size={iconSize.row} color={colors.ink3} />
+      <PressScale onPress={onDetail} accessibilityRole="button" accessibilityHint={copy.home.detailTitle} style={{ flexDirection: 'row', alignItems: 'center', gap: space.x2, minHeight: size.touch, alignSelf: 'flex-start' }}>
+        <Txt tone="onBrand" style={[soft, { flexShrink: 1 }]}>{s.perHari > 0 ? copy.home.daysToCycle(s.daysLeft) : copy.home.seeDetail}</Txt>
+        <Icon name="Info" size={iconSize.row} color={colors.onBrand} />
       </PressScale>
     </View>
   );

@@ -80,8 +80,8 @@ function Gallery() {
           ))}
         </View>
         <View style={wrap}>
-          <OwnerStamp owner="suami" initial="A" name="Andi" />
-          <OwnerStamp owner="istri" initial="R" name="Rani" />
+          <OwnerStamp owner="suami" initial="A" name="Arrafi" />
+          <OwnerStamp owner="istri" initial="W" name="Wulan" />
           <OwnerStamp owner="bersama" initial="B" name="Bersama" />
         </View>
       </View>

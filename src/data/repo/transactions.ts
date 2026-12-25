@@ -84,6 +84,11 @@ export async function learnCategory(householdId: string, note: string, categoryI
   });
 }
 
+/** Batalkan tanda nihil (salah tekan). day_marks tidak punya deleted_at; kebijakan server mengizinkan hapus. */
+export async function unmarkNihil(memberId: string, day = todayJakarta()) {
+  await write((tx) => tx.execute('DELETE FROM day_marks WHERE id = ?', [dayMarkId(memberId, day)]));
+}
+
 export async function markNihil(householdId: string, memberId: string, day = todayJakarta()) {
   await write((tx) => insertIfMissing(tx, 'day_marks', {
     id: dayMarkId(memberId, day), household_id: householdId, member_id: memberId, day, mark: 'nihil', created_at: nowIso(),

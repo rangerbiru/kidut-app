@@ -34,7 +34,7 @@ export function Money({ amount, kind = 'netral', size = 'row', hidden, tone, rol
   const digits = hidden ? '••••' : formatDigits(Math.abs(amount));
   const text: TextStyle = { ...base, color, fontVariant: ['tabular-nums'] };
   const currency: TextStyle = big
-    ? { ...text, fontSize: (base.fontSize ?? 0) * currencyScale, fontFamily: fontFamily.bold, color: colors.ink2, letterSpacing: 0 }
+    ? { ...text, fontSize: (base.fontSize ?? 0) * currencyScale, fontFamily: fontFamily.bold, color: tone === 'onBrand' ? color : colors.ink2, letterSpacing: 0 }
     : text;
 
   const spoken = hidden

@@ -41,6 +41,8 @@ export default function RootLayout() {
 
   useEffect(() => {
     startSync().catch((e) => console.warn('sync', e)).finally(() => setReady(true));
+    // build pengembang: rumah contoh lama memakai nama Andi/Rani
+    if (__DEV__) import('@/data/dev-seed').then((m) => m.renameDevMembers()).catch(() => undefined);
   }, []);
 
   useEffect(() => {
