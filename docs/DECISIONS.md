@@ -71,3 +71,7 @@
 - HTTP streaming (bawaan SDK lewat `expo/fetch`) tidak pernah mendapat respons pertama di build pengembangan: "Sync stream connection timed out after 30000ms" berulang, padahal server sehat. `startSync` kini memakai `SyncStreamConnectionMethod.WEB_SOCKET` (opsi resmi SDK, WebSocket bawaan React Native, tanpa dependensi baru). Setelahnya sinkron pertama berhasil.
 - PowerSync hanya disambungkan bila ada sesi Supabase (sebelumnya galat "Not signed in" berulang).
 - Client Auth PowerSync harus menerima audience `authenticated` (token Supabase). Supabase proyek ini memakai kunci ES256 (JWKS), jadi JWT secret tidak perlu diisi.
+
+## 2026-12-25 — Fase 14b: pembaca notifikasi dengan aturan umum
+- Pemilik meminta semua fase diselesaikan sebelum APK, padahal contoh notifikasi asli belum ada. Yang dibangun: `src/parsers/notifications/common.ts` sesuai aturan umum 08 §B.5 (nominal Rp/IDR/rb/jt dengan sen dibuang; abaikan saldo dan biaya admin; arah dari kata kerja, frasa khusus didahulukan; pihak lain setelah ke/dari/di; abaikan OTP, promo, login, pengingat tagihan, cashback yang belum diterima), dengan 46 tes. Kelima sumber (BSI, Jago, GoPay, DANA, ShopeePay) memakai aturan umum ini.
+- Tidak ada fixture per bank yang dikarang. Aturan khusus per sumber dan `__fixtures__/<provider>.json` ditambahkan setelah contoh asli diekspor lewat "Rekam contoh". Hasilnya tetap berupa draf yang harus disetujui, dan aturan "tidak yakin → null" tetap berlaku.

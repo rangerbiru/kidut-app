@@ -1,26 +1,21 @@
-# Progres (terakhir 2026-12-21)
+# Progres (terakhir 2026-12-25)
 
-## Sudah ditulis
-- Fase 1–13 (layar, data lokal, domain, layanan, widget) dan 14a (modul pendengar notifikasi).
-- `tsc` dan lint bersih; 140 tes domain lulus.
+## Selesai
+- Fase 1–13, 14a (pendengar notifikasi), 15 (polish UI, critique/audit, perbaikan; tema terang/gelap, font 130%).
+- Server: Supabase (migrasi, RLS) + PowerSync (Sync Streams, Client Auth `authenticated`, WebSocket). Daftar, buat rumah tangga, catat transaksi, dan sinkron ke server sudah dicoba di HP.
+- Kunci: aplikasi memakai publishable key (`sb_publishable_…`); kunci JWT lama dimatikan setelah JWT secret sempat bocor ke log.
+- APK rilis arm64 dibangun lokal (`android/app/build/outputs/apk/release/`).
 
 ## Belum
-- **Belum pernah dijalankan di perangkat.** Tidak ada screenshot, critique, atau audit UI.
-- **Belum ada commit.**
-- Server: menunggu akun (`SETUP-SERVER.md`); migrasi, tes RLS, sinkron, uji 2 HP.
-- 14b parser notifikasi: menunggu contoh asli.
-- Fase 15: audit, `TEST-REPORT.md`, APK rilis.
+- Uji dua HP (Istri gabung pakai kode, sinkron dua arah, mode pesawat). Butuh HP kedua.
+- 14b parser notifikasi bank: menunggu contoh notifikasi asli.
+- TalkBack dan "Kurangi animasi" di HP; gambar pratinjau widget.
+- Rilis Play Store: butuh keystore sendiri (APK sekarang ditandatangani kunci debug) dan AAB.
+- CLAUDE.md masih menyebut Plus Jakarta Sans dan kertas hangat; menunggu keputusan pemilik.
 
-## Lanjutkan di rumah
-Build butuh unduhan NDK 27.1.12297006 (±600 MB) dan komponen SDK terbaru (sudah disetujui pemilik).
-
+## Membangun ulang
 ```bash
-cd android && ./gradlew assembleDebug -PreactNativeArchitectures=x86_64   # emulator
-# HP asli: -PreactNativeArchitectures=arm64-v8a
-cd .. && npx expo start --dev-client
+CI=1 npx expo prebuild -p android --no-install     # bila app.config.ts berubah
+cd android && JAVA_HOME=$HOME/jdk17 ./gradlew assembleRelease -PreactNativeArchitectures=arm64-v8a
 ```
-
-Folder `android/` tidak di-commit; bila hilang: `npx expo prebuild -p android`.
-Tanpa `.env`, layar Masuk (build debug) punya tombol **Isi data contoh**.
-
-Urutan berikutnya: build → emulator → screenshot → critique/audit → perbaiki → commit per fase.
+`.env` (URL Supabase, publishable key, URL PowerSync) dibaca saat build dan tertanam di APK.
