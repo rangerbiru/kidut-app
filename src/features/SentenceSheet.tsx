@@ -43,6 +43,7 @@ function Body({ defaultWallet, onClose, onUse }: SentenceSheetProps) {
 
   return (
     <View style={{ gap: space.x3 }}>
+      <Txt tone="ink2">{copy.add.sentenceIntro}</Txt>
       <TextInput
         autoFocus
         value={text}

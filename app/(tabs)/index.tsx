@@ -195,36 +195,63 @@ function Owners({ hidden, onPick }: { hidden: boolean; onPick: (id: string | nul
   const data = useData();
   const balances = useOwnerBalances();
   const { colors } = useTheme();
-  // tiga kolom tidak muat (huruf besar, layar sempit, atau saldo puluhan juta): tumpuk satu per baris.
+  const shared = balances.find((b) => b.ownerId === null);
+  const personal = balances.filter((b) => b.ownerId !== null);
+  // dua kolom pribadi tidak muat (huruf besar, layar sempit, saldo sangat besar): tumpuk satu per baris.
   // Lebar nominal diukur, bukan ditebak; kunci ulang saat saldo berubah.
   const key = balances.map((b) => b.balance).join(',');
   const [tooWide, setTooWide] = useState<string | null>(null);
   const widths = useRef<Record<number, { col?: number; amount?: number }>>({});
   const check = (i: number, part: 'col' | 'amount', w: number) => {
     const m = (widths.current[i] = { ...widths.current[i], [part]: w });
-    if (m.col !== undefined && m.amount !== undefined && m.amount > m.col - space.x3 * 2) setTooWide(key);
+    if (m.col !== undefined && m.amount !== undefined && m.amount > m.col - space.x4 * 2) setTooWide(key);
   };
   const stacked = useWindowDimensions().fontScale > 1.15 || tooWide === key;
+
+  const label = (ownerId: string | null) => {
+    const owner = ownerOf(data, ownerId);
+    return (
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.x1 }}>
+        <OwnerStamp owner={owner.key} initial={owner.initial} />
+        <Txt variant="caption" numberOfLines={1} style={{ flexShrink: 1, color: colors[ownerToken[owner.key]] }}>{owner.name}</Txt>
+      </View>
+    );
+  };
+  const a11y = (ownerId: string | null, balance: number) => `${ownerOf(data, ownerId).name}, ${hidden ? copy.a11y.hiddenAmount : format(balance)}`;
+  const line = { borderColor: colors.line };
+
   return (
-    // kartu putih menumpang di tepi bawah banner: saldo tiap pemilik jadi bagian dari jawaban "uang kita berapa"
-    <View style={[{ marginHorizontal: space.x5, marginTop: -space.x10, flexDirection: stacked ? 'column' : 'row', backgroundColor: colors.surface, borderRadius: radius.lg, borderWidth: stroke.hair, borderColor: colors.line }, floating()]}>
-      {balances.map(({ ownerId, balance }, i) => {
-        const owner = ownerOf(data, ownerId);
-        const divider = i === 0 ? null : stacked ? { borderTopWidth: stroke.hair, borderTopColor: colors.line } : { borderLeftWidth: stroke.hair, borderLeftColor: colors.line };
-        return (
-          <PressScale key={ownerId ?? 'bersama'} onLayout={stacked ? undefined : (e) => check(i, 'col', e.nativeEvent.layout.width)} onPress={() => onPick(ownerId)} accessibilityRole="button" accessibilityLabel={`${owner.name}, ${hidden ? copy.a11y.hiddenAmount : format(balance)}`} style={[stacked
-              ? { minHeight: size.touch, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: space.x4, paddingVertical: space.x3 }
-              : { flex: 1, minHeight: size.touch, gap: space.x1, paddingHorizontal: space.x3, paddingVertical: space.x3 }, divider]}>
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.x1 }}>
-              <OwnerStamp owner={owner.key} initial={owner.initial} />
-              <Txt variant="caption" tone="ink2" numberOfLines={1} style={{ flexShrink: 1, color: colors[ownerToken[owner.key]] }}>{owner.name}</Txt>
-            </View>
-            <View onLayout={stacked ? undefined : (e) => check(i, 'amount', e.nativeEvent.layout.width)} style={{ alignSelf: 'flex-start' }}>
+    // kartu putih menumpang di tepi bawah banner: uang bersama selebar kartu, uang pribadi berdua di bawahnya
+    <View style={[{ marginHorizontal: space.x5, marginTop: -space.x10, backgroundColor: colors.surface, borderRadius: radius.lg, borderWidth: stroke.hair, borderColor: colors.line, overflow: 'hidden' }, floating()]}>
+      {shared ? (
+        <PressScale onPress={() => onPick(null)} accessibilityRole="button" accessibilityLabel={a11y(null, shared.balance)} style={{ minHeight: size.touch, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: space.x3, paddingHorizontal: space.x4, paddingVertical: space.x4 }}>
+          {label(null)}
+          <Money amount={shared.balance} size="row" hidden={hidden} roll />
+        </PressScale>
+      ) : null}
+      <View style={[{ flexDirection: stacked ? 'column' : 'row', borderTopWidth: shared ? stroke.hair : 0 }, line]}>
+        {personal.map(({ ownerId, balance }, i) => (
+          <PressScale
+            key={ownerId}
+            onLayout={stacked ? undefined : (e) => check(i, 'col', e.nativeEvent.layout.width)}
+            onPress={() => onPick(ownerId)}
+            accessibilityRole="button"
+            accessibilityLabel={a11y(ownerId, balance)}
+            style={[
+              stacked
+                ? { minHeight: size.touch, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: space.x3, paddingHorizontal: space.x4, paddingVertical: space.x3 }
+                : { flex: 1, minHeight: size.touch, gap: space.x1, paddingHorizontal: space.x4, paddingVertical: space.x3 },
+              i === 0 ? null : stacked ? { borderTopWidth: stroke.hair } : { borderLeftWidth: stroke.hair },
+              line,
+            ]}
+          >
+            {label(ownerId)}
+            <View onLayout={stacked ? undefined : (e) => check(i, 'amount', e.nativeEvent.layout.width)} style={{ alignSelf: stacked ? 'center' : 'flex-start' }}>
               <Money amount={balance} size="row" hidden={hidden} roll />
             </View>
           </PressScale>
-        );
-      })}
+        ))}
+      </View>
     </View>
   );
 }

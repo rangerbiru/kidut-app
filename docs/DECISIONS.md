@@ -56,3 +56,10 @@
 - Banner: kartu mandiri `radius.xl` dengan pita hari siklus (satu ruas per hari; hari ini ruas panjang berwarna lime, terbaca dari bentuk, bukan warna saja). Fungsi murni `cycleProgress` di `src/domain/cycle.ts` + tes.
 - Saldo pemilik: kartu putih mengapung (`floating()`) yang menumpang di tepi bawah banner, nama berwarna pemiliknya. Tiga kolom bila nominal muat. Lebar nominal diukur, dan kartu otomatis menumpuk per baris bila tidak muat (huruf besar, layar sempit, saldo puluhan juta).
 - Keadaan kosong hari ini diberi ikon dalam lingkaran `brandTint`.
+
+## 2026-12-25 — Kartu saldo Bersama di atas, Tambah: catatan jadi kolom isian (permintaan pemilik)
+- Beranda: kartu saldo kini berisi Bersama selebar kartu di atas, lalu Arrafi (kiri) dan Wulan (kanan) masing-masing setengah. Bila nominal pribadi tidak muat setengah lebar (diukur), keduanya menumpuk per baris.
+- Tambah: "Catatan" dan "Ketik kalimat" sebelumnya tampil sebagai dua chip yang mirip padahal fungsinya beda.
+  - Catatan (untuk apa uangnya) kini kolom isian langsung "Untuk apa? Misalnya makan siang" di atas keypad, tanpa lembar terpisah.
+  - Ketik kalimat menjadi pintasan "Isi otomatis dari kalimat" di atas nominal, dengan contoh. Lembarnya menjelaskan bahwa kalimat mengisi nominal, kategori, dan dompet.
+- Saat mengetik catatan, keypad angka disembunyikan dan layar menghindari keyboard (`KeyboardAvoidingView`). Di Android 15 tepi-ke-tepi, `adjustResize` saja tidak cukup.

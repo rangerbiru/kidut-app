@@ -1,6 +1,6 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { ScrollView, TextInput, View } from 'react-native';
+import { Keyboard, KeyboardAvoidingView, ScrollView, TextInput, View } from 'react-native';
 import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue, withRepeat, withSequence, withTiming } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { copy } from '@/copy/id';
@@ -23,9 +23,9 @@ import { CategorySheet, DateSheet, WalletSheet } from '@/features/pickers';
 import { SentenceSheet } from '@/features/SentenceSheet';
 import { useSnackbar } from '@/store/snackbar';
 import { useUi } from '@/store/ui';
-import { distance, duration, size, space, timing, type as typeScale, useTheme } from '@/theme';
+import { distance, duration, icon as iconSize, radius, size, space, timing, type as typeScale, useTheme } from '@/theme';
 import {
-  Button, CategoryTile, Chip, haptic, IconButton, Keypad, Money, OwnerStamp, Segmented, Sheet, Skeleton, Txt,
+  Button, CategoryTile, Chip, haptic, Icon, IconButton, Keypad, Money, OwnerStamp, PressScale, Segmented, Sheet, Skeleton, Txt,
 } from '@/ui';
 
 interface Form {
@@ -39,7 +39,7 @@ interface Form {
 }
 
 type Params = { jenis?: string; id?: string; draf?: string; src?: string; from?: string; tujuan?: string; utang?: string; nominal?: string; catatan?: string };
-type Open = 'wallet' | 'from' | 'to' | 'date' | 'note' | 'sentence' | 'all' | null;
+type Open = 'wallet' | 'from' | 'to' | 'date' | 'sentence' | 'all' | null;
 
 const DRAFT_TTL = 10 * 60_000;
 const kinds = (['keluar', 'masuk', 'pindah'] as const).map((value) => ({ value, label: copy.kind[value] }));
@@ -59,6 +59,7 @@ function Editor({ params, editing }: { params: Params; editing?: Tx }) {
   const me = data.me!;
   const { colors } = useTheme();
   const insets = useSafeAreaInsets();
+  const typingNote = useKeyboardOpen();
   const reduced = useReducedMotion();
   const snackbar = useSnackbar((s) => s.show);
 
@@ -241,7 +242,7 @@ function Editor({ params, editing }: { params: Params; editing?: Tx }) {
   const title = draft ? copy.add.draftTitle : copy.add.editTitle;
 
   return (
-    <View style={{ flex: 1, backgroundColor: colors.paper, paddingTop: insets.top, paddingBottom: insets.bottom + space.x2 }}>
+    <KeyboardAvoidingView behavior="padding" style={{ flex: 1, backgroundColor: colors.paper, paddingTop: insets.top, paddingBottom: (typingNote ? 0 : insets.bottom) + space.x2 }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.x2, paddingHorizontal: space.x3, minHeight: size.button }}>
         <IconButton icon="X" accessibilityLabel={copy.common.close} onPress={close} />
         <View style={{ flex: 1 }}>
@@ -253,6 +254,17 @@ function Editor({ params, editing }: { params: Params; editing?: Tx }) {
       </View>
 
       <ScrollView style={{ flex: 1 }} contentContainerStyle={{ flexGrow: 1, justifyContent: 'flex-end', paddingTop: space.x2, paddingBottom: space.x3, gap: space.x4 }} keyboardShouldPersistTaps="handled">
+        {editing ? null : (
+          // pintasan, bukan isian: mengisi seluruh formulir dari satu kalimat
+          <PressScale onPress={() => setOpen('sentence')} accessibilityRole="button" accessibilityLabel={copy.add.sentence} accessibilityHint={copy.add.sentenceExample} style={{ marginHorizontal: space.x5, flexDirection: 'row', alignItems: 'center', gap: space.x3, minHeight: size.touch, paddingVertical: space.x2, paddingHorizontal: space.x3, borderRadius: radius.lg, backgroundColor: colors.brandTint }}>
+            <Icon name="TextAa" size={iconSize.row} color={colors.brand} />
+            <View style={{ flex: 1 }}>
+              <Txt variant="label" tone="brand">{copy.add.sentence}</Txt>
+              <Txt variant="caption" tone="ink2">{copy.add.sentenceExample}</Txt>
+            </View>
+            <Icon name="CaretRight" size={iconSize.status} color={colors.brand} />
+          </PressScale>
+        )}
         {editing ? <View style={{ paddingHorizontal: space.x5 }}><Segmented options={kinds} value={form.kind} onChange={(kind) => patch({ kind, categoryId: null })} /></View> : null}
 
         <View style={{ paddingHorizontal: space.x5 }}>
@@ -308,12 +320,24 @@ function Editor({ params, editing }: { params: Params; editing?: Tx }) {
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', paddingHorizontal: space.x5, gap: space.x2 }}>
           <Chip label={dayLabel(form.date, data.today)} icon="CalendarBlank" caret onPress={() => setOpen('date')} />
           {form.kind === 'pindah' ? null : walletChip(wallet, copy.add.wallet, 'wallet')}
-          <Chip label={form.note || copy.add.addNote} icon={form.note ? 'NotePencil' : undefined} onPress={() => setOpen('note')} />
-          {editing ? null : <Chip label={copy.add.sentenceChip} icon="TextAa" accessibilityLabel={copy.add.sentence} onPress={() => setOpen('sentence')} />}
+        </View>
+        <View style={{ marginHorizontal: space.x5, flexDirection: 'row', alignItems: 'center', gap: space.x2, minHeight: size.button, paddingHorizontal: space.x3, borderRadius: radius.lg, backgroundColor: colors.sunken }}>
+          <Icon name="NotePencil" size={iconSize.row} color={colors.ink3} />
+          <TextInput
+            value={form.note}
+            onChangeText={(note) => patch({ note })}
+            returnKeyType="done"
+            maxLength={200}
+            accessibilityLabel={copy.add.note}
+            placeholder={copy.add.notePlaceholder}
+            placeholderTextColor={colors.ink3}
+            selectionColor={colors.brand}
+            style={[typeScale.body, { flex: 1, minHeight: size.button, color: colors.ink }]}
+          />
         </View>
       </ScrollView>
 
-      <View style={{ paddingHorizontal: space.x3 }}>
+      <View style={{ paddingHorizontal: space.x3, display: typingNote ? 'none' : 'flex' }}>
         <Keypad
           onDigits={(d) => {
             const next = pushDigits(form.amount, d);
@@ -333,21 +357,6 @@ function Editor({ params, editing }: { params: Params; editing?: Tx }) {
       <WalletSheet visible={open === 'to'} title={copy.add.chooseTo} selected={form.toWalletId} exclude={form.walletId} onClose={() => setOpen(null)} onPick={(toWalletId) => patch({ toWalletId })} />
       <CategorySheet visible={open === 'all'} categories={categories} selected={form.categoryId} onClose={() => setOpen(null)} onPick={(categoryId) => patch({ categoryId })} />
       <DateSheet visible={open === 'date'} value={form.date} today={data.today} onClose={() => setOpen(null)} onPick={(date) => patch({ date })} />
-      <Sheet visible={open === 'note'} onClose={() => setOpen(null)} title={copy.add.note}>
-        <TextInput
-          autoFocus
-          value={form.note}
-          onChangeText={(note) => patch({ note })}
-          onSubmitEditing={() => setOpen(null)}
-          returnKeyType="done"
-          maxLength={200}
-          accessibilityLabel={copy.add.note}
-          placeholder={copy.add.note}
-          placeholderTextColor={colors.ink3}
-          style={[typeScale.body, { minHeight: size.button, color: colors.ink, backgroundColor: colors.sunken, paddingHorizontal: space.x3 }]}
-        />
-        <Button label={copy.common.done} onPress={() => setOpen(null)} />
-      </Sheet>
       <SentenceSheet
         visible={open === 'sentence'}
         onClose={() => setOpen(null)}
@@ -358,8 +367,19 @@ function Editor({ params, editing }: { params: Params; editing?: Tx }) {
         <Button variant="secondary" label={copy.add.pin} onPress={() => { markFavorite(me.household_id, me.id, favoriteMenu!, 'pinned'); setFavoriteMenu(null); }} />
         <Button variant="danger" label={copy.add.hide} onPress={() => { markFavorite(me.household_id, me.id, favoriteMenu!, 'hidden'); setFavoriteMenu(null); }} />
       </Sheet>
-    </View>
+    </KeyboardAvoidingView>
   );
+}
+
+/** Keyboard teks sedang terbuka (mengetik catatan): keypad angka disembunyikan agar kolom tetap terlihat. */
+function useKeyboardOpen(): boolean {
+  const [open, setOpen] = useState(false);
+  useEffect(() => {
+    const show = Keyboard.addListener('keyboardDidShow', () => setOpen(true));
+    const hide = Keyboard.addListener('keyboardDidHide', () => setOpen(false));
+    return () => { show.remove(); hide.remove(); };
+  }, []);
+  return open;
 }
 
 function FavoriteChip({ label, pinned, onPress, onMenu }: { label: string; pinned: boolean; onPress: () => void; onMenu: () => void }) {

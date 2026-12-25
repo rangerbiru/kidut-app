@@ -110,8 +110,8 @@ export const copy = {
   add: {
     newTitle: 'Tambah transaksi', editTitle: 'Ubah transaksi', draftTitle: 'Cek draf', favorites: 'Favorit', all: 'Semua', allCategories: 'Semua kategori',
     date: 'Tanggal', today: 'Hari ini', yesterday: 'Kemarin', twoDaysAgo: '2 hari lalu', pickDate: 'Pilih tanggal',
-    note: 'Catatan', addNote: '+ Catatan', wallet: 'Dompet', chooseWallet: 'Pilih dompet', from: 'Dari', to: 'Ke', chooseFrom: 'Dari dompet', chooseTo: 'Ke dompet',
-    sentence: 'Ketik satu kalimat', sentenceChip: 'Ketik kalimat', chosenDay: 'Dipilih', sentenceHint: 'makan siang 45rb gopay', sentenceTip: 'Tombol mikrofon di keyboard bisa dipakai untuk mendikte.', use: 'Pakai',
+    note: 'Catatan', notePlaceholder: 'Untuk apa? Misalnya makan siang', wallet: 'Dompet', chooseWallet: 'Pilih dompet', from: 'Dari', to: 'Ke', chooseFrom: 'Dari dompet', chooseTo: 'Ke dompet',
+    sentence: 'Isi otomatis dari kalimat', sentenceExample: 'Contoh: makan siang 45rb gopay', sentenceIntro: 'Tulis seperti mengetik chat. Kidut mengisi nominal, kategori, dan dompet untukmu, lalu kamu cek sebelum dipakai.', chosenDay: 'Dipilih', sentenceHint: 'makan siang 45rb gopay', sentenceTip: 'Tombol mikrofon di keyboard bisa dipakai untuk mendikte.', use: 'Pakai',
     noWallet: 'Belum ada dompet. Tambahkan dulu satu dompet.', addWallet: 'Tambah dompet',
     favoriteSaved: (label: string) => `Tersimpan · ${label}`, pin: 'Sematkan', hide: 'Sembunyikan',
   },
