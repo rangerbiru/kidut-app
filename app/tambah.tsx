@@ -332,7 +332,8 @@ function Editor({ params, editing }: { params: Params; editing?: Tx }) {
             placeholder={copy.add.notePlaceholder}
             placeholderTextColor={colors.ink3}
             selectionColor={colors.brand}
-            style={[typeScale.body, { flex: 1, minHeight: size.button, color: colors.ink }]}
+            // tanpa padding bawaan Android dan tanpa lineHeight tetap: teks tidak terpotong di huruf besar
+            style={[typeScale.body, { flex: 1, minHeight: size.button, color: colors.ink, paddingVertical: 0, lineHeight: undefined, textAlignVertical: 'center' }]}
           />
         </View>
       </ScrollView>

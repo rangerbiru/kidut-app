@@ -21,3 +21,9 @@ Dicek lewat screenshot (`shots/`, tidak di-commit), tema gelap saja:
 ## Putaran 2026-12-22 (perbaikan review detail)
 - `tsc` bersih, `expo lint` exit 0, `jest` 21 suite / 140 tes lulus.
 - Diperiksa di HP (Redmi, Android 15): Beranda, Siklus (baru), Anggota, Anggaran, Pengingat, Notifikasi bank, Rutin, Utang, Dompet, Statistik, Daftar bulanan, Kategori, Keamanan, Pengembang, Tambah (+ lembar tanggal), Laporan — tema terang dan gelap, font 130%. Bukti: `shots/r2/`.
+
+## Putaran 2026-12-25 (Beranda & Tambah baru)
+- `tsc` bersih, `expo lint` exit 0, `jest` 21 suite / 143 tes lulus.
+- Di HP: Beranda (banner, pita hari, kartu Bersama + Arrafi/Wulan) dan Tambah (pintasan kalimat, kolom "Untuk apa?", keyboard teks) di tema terang dan gelap, font 130%. Bukti: `shots/h1/`, `shots/f15/`.
+- Diperbaiki: teks kolom catatan terpotong di font 130%.
+- Reduced motion: dicek di kode (semua gerak lewat `useReducedMotion`), belum diuji di HP. TalkBack belum diuji.
