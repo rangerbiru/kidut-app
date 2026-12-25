@@ -7,6 +7,7 @@ import { supabase } from '@/data/supabase';
 import { useSession } from '@/data/session';
 import { size, space, useTheme } from '@/theme';
 import { Button, Txt } from '@/ui';
+import { unregisterPush } from '@/services/push';
 
 const SLOW_MS = 20_000;
 const LOGO = require('../../assets/icon.png') as number;
@@ -27,6 +28,7 @@ export function PreparingScreen() {
     startSync().catch(() => setSlow(true));
   };
   const signOut = async () => {
+    await unregisterPush().catch(() => undefined);
     await supabase?.auth.signOut();
     useSession.getState().setUserId(null);
   };

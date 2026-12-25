@@ -10,6 +10,7 @@ import { supabase } from '@/data/supabase';
 import { errorText } from '@/features/authError';
 import { radius, size, space, stroke, type as typeScale, useTheme } from '@/theme';
 import { Button, Chip, ListRow, Screen, TextField, Txt } from '@/ui';
+import { unregisterPush } from '@/services/push';
 
 type Step = 'pilih' | 'buat' | 'gabung' | 'kode';
 
@@ -59,6 +60,7 @@ export default function RumahTangga() {
   });
 
   const signOut = async () => {
+    await unregisterPush().catch(() => undefined);
     await supabase?.auth.signOut();
     useSession.getState().setUserId(null);
   };

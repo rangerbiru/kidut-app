@@ -16,6 +16,7 @@ import { approveTransaction } from '@/data/repo/transactions';
 import { useSession } from '@/data/session';
 import { Screen, Skeleton, SnackbarHost } from '@/ui';
 import { LockGate } from '@/features/LockScreen';
+import { notifyPartnerActivity } from '@/services/partner-notify';
 import { PreparingScreen } from '@/features/PreparingScreen';
 import { registerBackgroundTasks, recordNihil } from '@/services/background';
 import { runMaintenance } from '@/services/maintenance';
@@ -28,7 +29,7 @@ SplashScreen.preventAutoHideAsync();
 
 /** Semua layar setelah onboarding; tautan dalam tidak bisa membukanya sebelum masuk. */
 const appRoutes = [
-  'beranda', 'transaksi/index', 'dompet/[id]', 'tabungan/[id]', 'utang/index', 'belanja/atur',
+  'beranda', 'aktivitas', 'transaksi/index', 'dompet/[id]', 'tabungan/[id]', 'utang/index', 'belanja/atur',
   'setelan/index', 'setelan/profil', 'setelan/anggota', 'setelan/dompet', 'setelan/kategori', 'setelan/anggaran', 'setelan/rutin', 'setelan/pengingat',
   'setelan/notifikasi-bank', 'setelan/pengembang', 'setelan/keamanan', 'setelan/statistik', 'setelan/siklus',
 ];
@@ -94,7 +95,7 @@ function Gate() {
     const app = AppState.addEventListener('change', (s) => { if (s === 'active') run(); });
     const native = listener.onNotification(run);
     const offData = onDataChange(refreshWidget);
-    const offSync = db.registerListener({ statusChanged: (s) => { if (!s.dataFlowStatus?.downloading) refreshWidget(); } });
+    const offSync = db.registerListener({ statusChanged: (s) => { if (!s.dataFlowStatus?.downloading) { refreshWidget(); notifyPartnerActivity().catch(() => undefined); } } });
     return () => { app.remove(); native?.remove(); offData(); offSync(); };
   }, [inApp]);
 

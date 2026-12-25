@@ -5,6 +5,9 @@ import { copy } from '@/copy/id';
 import { useData } from '@/data/queries/DataProvider';
 import { updateMember } from '@/data/repo/members';
 import { useSession } from '@/data/session';
+import { setKv } from '@/data/repo/kv';
+import { PARTNER_OPTION } from '@/services/partner-notify';
+import { registerPush } from '@/services/push';
 import { requestNotificationPermission, rescheduleReminders } from '@/services/reminders';
 import { alpha, space } from '@/theme';
 import { Chip, Notice, Paper, Screen, SectionTitle, SwitchRow, Txt } from '@/ui';
@@ -44,6 +47,17 @@ export default function Pengingat() {
             setGranted(ok);
             if (on && !ok) return;
             await apply({ reminder_on: on ? 1 : 0 });
+          }}
+        />
+        <SwitchRow
+          icon="Users" title={copy.reminder.partner} subtitle={granted ? copy.reminder.partnerHint : copy.reminder.needsPermission}
+          value={granted && data.kv[PARTNER_OPTION] !== '0'}
+          onChange={async (on) => {
+            const ok = on ? await requestNotificationPermission() : true;
+            setGranted(ok);
+            if (on && !ok) return;
+            await setKv(PARTNER_OPTION, on ? '1' : '0');
+            await registerPush(true).catch(() => false);
           }}
         />
       </Paper>

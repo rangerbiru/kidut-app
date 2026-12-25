@@ -4,6 +4,7 @@ Perbaikan dari uji pertama di HP, ditambah foto profil.
 
 ## Baru
 
+- **Lonceng aktivitas pasangan**: ikon lonceng di Beranda dengan angka catatan baru dari pasanganmu (keluar, masuk, pindah saldo). Ada kabar di panel notifikasi HP, dan bila server sudah disiapkan, kabar tetap sampai walau Kidut ditutup. Bisa dimatikan di Setelan → Pengingat → Catatan pasangan.
 - **Foto profil**: Setelan → Profil (atau ketuk foto di kiri atas Beranda). Pilih dari galeri atau kamera. Foto tampil menggantikan inisial di catatan, dompet, dan laporan, juga di HP pasangan.
 - **Hapus target tabungan**: dari halaman target. Bila masih ada saldo, Kidut mengajak memindahkannya dulu supaya uang tidak hilang dari catatan.
 - **Laporan lebih lengkap**: perbandingan dengan siklus lalu, rata-rata pengeluaran per hari, persen per kategori, dan tiga pengeluaran terbesar. Ekspor CSV/PDF pindah ke ikon di kepala layar.
@@ -34,7 +35,8 @@ Setelah memasang di HP Xiaomi/Redmi/POCO, cek Setelan → Notifikasi bank: akses
 
 ## Untuk pemilik server
 
-Foto profil butuh satu langkah di Supabase: jalankan `supabase/migrations/20261225000000_avatars.sql` di SQL Editor. Tanpa itu, foto hanya tampil di HP masing-masing.
+- Foto profil: jalankan `supabase/migrations/20261225000000_avatars.sql` di SQL Editor. Tanpa itu, foto hanya tampil di HP masing-masing.
+- Push notification: ikuti `docs/SETUP-PUSH.md` (Firebase + Supabase). Tanpa itu, kabar pasangan hanya muncul saat Kidut terbuka atau berjalan di latar.
 
 ## Verifikasi berkas
 

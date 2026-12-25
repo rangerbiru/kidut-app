@@ -5,7 +5,7 @@ export const copy = {
   common: {
     save: 'Simpan', cancel: 'Batal', close: 'Tutup', back: 'Kembali', undo: 'Urungkan', edit: 'Ubah',
     add: 'Tambah', delete: 'Hapus', approve: 'Setujui', ignore: 'Abaikan', share: 'Bagikan', next: 'Lanjut',
-    understood: 'Mengerti', reload: 'Muat ulang layar', archive: 'Arsipkan', open: 'Buka', noCategory: 'Tanpa kategori', chosen: 'Dipilih', record: 'Catat', done: 'Selesai', name: 'Nama', clearFilter: 'Hapus filter',
+    partner: 'Pasangan', understood: 'Mengerti', reload: 'Muat ulang layar', archive: 'Arsipkan', open: 'Buka', noCategory: 'Tanpa kategori', chosen: 'Dipilih', record: 'Catat', done: 'Selesai', name: 'Nama', clearFilter: 'Hapus filter',
   },
   a11y: {
     addTransaction: 'Catat transaksi', backspace: 'Hapus satu angka', backspaceHint: 'Tahan untuk menghapus semua',
@@ -71,7 +71,15 @@ export const copy = {
     addRule: 'Tambah transaksi rutin', editRule: 'Ubah transaksi rutin', day: 'Tanggal', everyDay: (d: number) => `Tiap tanggal ${d}`, amount: 'Nominal', wallet: 'Dompet', toWallet: 'Ke dompet',
     category: 'Kategori', autoConfirm: 'Langsung catat tanpa perlu disetujui', countBefore: 'Hitung sebelum jatuh tempo', active: 'Aktif', noRules: 'Belum ada transaksi rutin.', noRulesHint: 'Belum ada transaksi rutin. Masukkan gaji, cicilan, atau tagihan bulanan supaya tercatat sendiri tiap bulan.',
   },
+  activity: {
+    title: 'Aktivitas pasangan',
+    open: (n: number) => (n ? `Aktivitas pasangan, ${n} baru` : 'Aktivitas pasangan'),
+    fresh: 'Baru', earlier: 'Sebelumnya',
+    empty: 'Belum ada catatan dari pasanganmu. Begitu dia mencatat keluar, masuk, atau pindah saldo, muncul di sini.',
+    summaryTitle: (name: string, n: number) => `${name} mencatat ${n} transaksi`, summaryBody: 'Ketuk untuk melihat.',
+  },
   reminder: {
+    partner: 'Catatan pasangan', partnerHint: 'Kabari saat pasanganmu mencatat keluar, masuk, atau pindah saldo.',
     nightly: 'Pengingat malam', time: 'Jam', weekly: 'Ringkasan mingguan tiap Minggu 19.00 ikut aktif bersama izin notifikasi.', needPermission: 'Izin notifikasi belum diberikan. Buka pengaturan Android untuk menyalakannya.', needsPermission: 'Perlu izin notifikasi dulu', openSettings: 'Buka pengaturan',
   },
   bank: {

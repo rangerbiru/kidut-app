@@ -18,6 +18,8 @@ import { SwipeRow } from '@/features/SwipeRow';
 import { useSyncState } from '@/features/useSyncState';
 import { useSnackbar } from '@/store/snackbar';
 import { alpha, floating, icon as iconSize, radius, size, space, stroke, useTheme, withAlpha } from '@/theme';
+import { ActivityButton } from '@/features/ActivityButton';
+import { registerPush } from '@/services/push';
 import { BannerArt, Button, DayHeader, haptic, Icon, IconButton, LedgerRow, ListRow, Money, OwnerStamp, Paper, PressScale, ProgressBar, Screen, SectionTitle, SettingsButton, Sheet, SyncStatus, Txt } from '@/ui';
 
 export default function Beranda() {
@@ -52,7 +54,8 @@ export default function Beranda() {
             {sync.kind === 'synced' ? null : <SyncStatus state={sync} compact />}
           </View>
         </View>
-        <IconButton icon={hidden ? 'EyeSlash' : 'Eye'} accessibilityLabel={hidden ? copy.home.show : copy.home.hide} onPress={() => setKv('hideAmounts', hidden ? '0' : '1')} />
+        <IconButton icon={hidden ? 'EyeSlash' : 'Eye'} accessibilityLabel={hidden ? copy.home.show : copy.home.hide} onPress={() => setKv('hideAmounts', hidden ? '0' : '1').then(() => registerPush(true)).catch(() => undefined)} />
+        <ActivityButton />
         <SettingsButton />
       </View>
 

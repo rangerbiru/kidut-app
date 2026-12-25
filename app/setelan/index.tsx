@@ -14,6 +14,7 @@ import { useSnackbar } from '@/store/snackbar';
 import { size, space, usePreferences } from '@/theme';
 import { Button, ListRow, OwnerStamp, Paper, Screen, SectionTitle, Segmented, Sheet, SwitchRow, Txt } from '@/ui';
 import { listener } from '../../modules/kidut-notification-listener';
+import { unregisterPush } from '@/services/push';
 
 export default function Setelan() {
   const data = useData();
@@ -26,6 +27,7 @@ export default function Setelan() {
   );
 
   const signOut = async () => {
+    await unregisterPush().catch(() => undefined);
     await supabase?.auth.signOut();
     await db.disconnectAndClear();
     useSession.getState().setUserId(null);

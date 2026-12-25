@@ -1,3 +1,4 @@
+import { existsSync } from 'node:fs';
 import type { ExpoConfig } from 'expo/config';
 
 const paper = '#F5F2EA';
@@ -17,6 +18,8 @@ const config: ExpoConfig = {
   android: {
     package: 'com.kidut.app',
     versionCode: 2,
+    // push notification (FCM): file dari Firebase Console, tidak di-commit. Tanpa file ini push mati, sisanya jalan.
+    ...(existsSync('./google-services.json') ? { googleServicesFile: './google-services.json' } : {}),
     adaptiveIcon: {
       backgroundColor: brand,
       foregroundImage: './assets/android-icon-foreground.png',

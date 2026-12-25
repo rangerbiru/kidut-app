@@ -8,6 +8,8 @@ import { ingestNotifications } from './notification-ingest';
 import { uploadPendingAvatar } from '@/data/repo/avatar';
 import { generateDue } from './recurring';
 import { DRAFT_CATEGORY, notifyNow, rescheduleReminders } from './reminders';
+import { notifyPartnerActivity } from './partner-notify';
+import { registerPush } from './push';
 import { ensureShoppingCycle } from './shopping-cycle';
 import { refreshWidgetNow } from './widget-snapshot';
 
@@ -30,5 +32,7 @@ export async function runMaintenance() {
   await rescheduleReminders(userId);
   // foto profil yang dipilih saat offline
   await uploadPendingAvatar().catch(() => false);
+  await notifyPartnerActivity().catch(() => undefined);
+  await registerPush().catch(() => false);
   await refreshWidgetNow();
 }

@@ -104,3 +104,14 @@
 - Kategori menampilkan persen dan anggaran di keterangan, 5 teratas lalu "Lihat semua". Bagian baru "Pengeluaran terbesar" (3 transaksi). Per orang: foto, bagian dari pengeluaran, masuk, dan angka keluar rata kanan.
 - Tren 6 siklus hanya tampil bila ada data, dengan rata-rata keluar. Tombol ekspor pindah ke ikon di kepala layar (lembar CSV/PDF), tidak lagi memakan ruang di bawah.
 - Fungsi baru di domain/report: `change`, `perDay`, `biggest` (diuji).
+
+## 2026-12-25 — Notifikasi catatan pasangan (lonceng, lokal, push)
+- **Lonceng** di kepala Beranda dengan angka catatan final pasangan yang belum dilihat; layar `/aktivitas` (Baru / Sebelumnya, 50 terakhir). "Dilihat" disimpan per HP sebagai daftar ID di `app_kv.activitySeen`. Pakai ID, bukan waktu: catatan offline yang tiba belakangan tetap terhitung baru.
+- **Notifikasi lokal**: setelah unduhan sinkron dan di `runMaintenance`. Pertama berjalan hanya menandai yang sudah ada, tanpa membunyikan apa pun. Lebih dari 3 sekaligus jadi satu ringkasan.
+- **Push FCM langsung** (bukan Expo Push Service), supaya tidak bergantung pada EAS. Pemicu Postgres → `pg_net` → Edge Function `notify-partner` → FCM HTTP v1. Alamat fungsi dan rahasianya ada di Vault, tidak di repo.
+- Duplikat dicegah dengan identifier lokal = tag FCM `pasangan:<id>`: Android mengganti, tidak menumpuk.
+- Catatan `rutin` tidak dikabarkan, karena dibuat kedua HP dengan ID yang sama. Draf yang disetujui dikabarkan.
+- "Sembunyikan nominal" ikut dikirim saat mendaftar token, jadi push ke HP itu tanpa angka.
+- Pilihan di Setelan → Pengingat → Catatan pasangan (`app_kv.notifyPartner`). Mematikannya juga mencabut token di server.
+- Token dicabut saat keluar akun. `push_tokens` memakai RLS tanpa policy: hanya bisa diakses lewat RPC `register_push_token` / `unregister_push_token`.
+- `google-services.json` opsional di app.config (tanpa berkas itu, build tetap jalan, push mati) dan masuk `.gitignore`.

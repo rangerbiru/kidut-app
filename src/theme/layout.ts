@@ -36,5 +36,6 @@ export const size = {
   caret: 2,
   digitCode: 48,
   barThin: 8,
+  badge: 18,
   trendHeight: 120,
 } as const;
