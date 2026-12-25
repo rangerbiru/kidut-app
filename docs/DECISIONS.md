@@ -79,3 +79,7 @@
 ## 2026-12-25 — Xiaomi memblokir pembaca notifikasi tanpa "Mulai otomatis"
 - Di HP Redmi (HyperOS), akses notifikasi sudah diizinkan tetapi layanan tidak pernah tersambung. Log: `AutoStartManagerService: MIUILOG- Reject service … KidutNotificationListenerService`. Izin **Mulai otomatis** harus dinyalakan.
 - Layar Setelan → Notifikasi bank kini menampilkan baris "Mulai otomatis" (hanya di Xiaomi/Redmi/POCO) yang membuka info aplikasi.
+
+## 2026-12-25 — Hapus target tabungan
+- Target bisa dihapus dari halaman detailnya (tombol "Hapus target", bisa diurungkan lewat snackbar). Syarat: saldo dompet tabungannya Rp 0, diperiksa di repo dalam transaksi tulis. Bila masih ada saldo, muncul lembar yang mengajak memindahkan saldo (Tambah mode Pindah dengan dompet asal terisi, parameter `asal`).
+- Target di-soft-delete, dompetnya diarsipkan (bukan dihapus) supaya riwayat setoran lama tetap menampilkan nama dompet.

@@ -66,6 +66,32 @@ export async function addGoal(householdId: string, ownerMemberId: string | null,
   });
 }
 export const updateGoal = (id: string, input: z.input<typeof goalSchema>) => patchRow('savings_goals', id, goalSchema.parse(input));
+/**
+ * Hapus target (soft delete) hanya bila saldo dompet tabungannya Rp 0, supaya uang tidak hilang dari catatan.
+ * Dompetnya diarsipkan, bukan dihapus: riwayat setoran lama tetap menampilkan namanya. Rumus saldo = domain/balance.
+ */
+export async function deleteGoal(goal: { id: string; wallet_id: string }) {
+  return write(async (tx) => {
+    const row = await tx.getOptional<{ balance: number }>(
+      `SELECT w.opening_balance + COALESCE((SELECT SUM(CASE
+          WHEN t.kind = 'masuk' AND t.wallet_id = w.id THEN t.amount
+          WHEN t.wallet_id = w.id THEN -t.amount
+          WHEN t.kind = 'pindah' AND t.to_wallet_id = w.id THEN t.amount ELSE 0 END)
+        FROM transactions t WHERE t.status = 'final' AND t.deleted_at IS NULL AND (t.wallet_id = w.id OR t.to_wallet_id = w.id)), 0) AS balance
+       FROM wallets w WHERE w.id = ?`,
+      [goal.wallet_id],
+    );
+    if (row && row.balance !== 0) throw new Error('goal_has_balance');
+    const now = nowIso();
+    await update(tx, 'savings_goals', goal.id, { deleted_at: now });
+    await update(tx, 'wallets', goal.wallet_id, { archived_at: now });
+  });
+}
+export const restoreGoal = (goal: { id: string; wallet_id: string }) =>
+  write(async (tx) => {
+    await update(tx, 'savings_goals', goal.id, { deleted_at: null });
+    await update(tx, 'wallets', goal.wallet_id, { archived_at: null });
+  });
 export const markGoalAchieved = (id: string, achieved: boolean) => patchRow('savings_goals', id, { achieved_at: achieved ? nowIso() : null });
 
 const debtSchema = z.object({

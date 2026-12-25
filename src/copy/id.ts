@@ -93,6 +93,7 @@ export const copy = {
     day_invalid: 'Tanggal harus 1 sampai 31.',
     note_too_long: 'Catatan kepanjangan. Persingkat sedikit.',
     generic: 'Belum berhasil disimpan. Coba sekali lagi.',
+    goal_has_balance: 'Target masih ada saldonya. Pindahkan dulu ke dompet lain.',
     email_taken: 'Email ini sudah terdaftar. Coba masuk, atau pakai email lain.',
     bad_credentials: 'Email atau kata sandi belum cocok. Cek lagi keduanya.',
     weak_password: 'Kata sandi minimal 8 karakter.',
@@ -168,6 +169,7 @@ export const copy = {
     warning: (need: string, usual: string) => `Butuh ${need} per bulan, biasanya kamu menabung ${usual}. Geser tanggal target atau tambah setoran.`,
     of: (saved: string, target: string) => `${saved} dari ${target}`, perMonth: (month: string, amount: string) => `${month} · ${amount}/bulan`, behind: 'tertinggal', achieved: 'Tercapai',
     create: 'Buat target', deposit: 'Setor', edit: 'Ubah target', mark: 'Tandai tercapai', unmark: 'Batalkan tercapai', history: 'Riwayat setoran', noHistory: 'Belum ada setoran.',
+    remove: 'Hapus target', removed: 'Target dihapus.', removeTitle: 'Hapus target ini?', removeBlocked: (amount: string) => `Masih ada ${amount} di target ini. Pindahkan dulu ke dompet lain, baru target bisa dihapus.`, moveOut: 'Pindahkan saldo',
     empty: 'Belum ada target tabungan. Buat satu, misalnya dana darurat.', name: 'Nama target', amount: 'Nominal target', date: 'Tanggal target', owner: 'Milik', debts: (n: number) => `Utang-piutang (${n})`,
   },
   debt: {

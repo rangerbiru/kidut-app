@@ -38,7 +38,7 @@ interface Form {
   note: string;
 }
 
-type Params = { jenis?: string; id?: string; draf?: string; src?: string; from?: string; tujuan?: string; utang?: string; nominal?: string; catatan?: string };
+type Params = { jenis?: string; id?: string; draf?: string; src?: string; from?: string; tujuan?: string; asal?: string; utang?: string; nominal?: string; catatan?: string };
 type Open = 'wallet' | 'from' | 'to' | 'date' | 'sentence' | 'all' | null;
 
 const DRAFT_TTL = 10 * 60_000;
@@ -82,7 +82,7 @@ function Editor({ params, editing }: { params: Params; editing?: Tx }) {
     }
     const kind = asKind(params.jenis);
     return {
-      kind, amount: Number(params.nominal ?? 0), categoryId: null, walletId: defaultWallet(kind),
+      kind, amount: Number(params.nominal ?? 0), categoryId: null, walletId: params.asal ?? defaultWallet(kind),
       toWalletId: params.tujuan ?? null, date: data.today, note: params.catatan ?? '',
     };
   };
@@ -98,7 +98,7 @@ function Editor({ params, editing }: { params: Params; editing?: Tx }) {
   useEffect(() => { latest.current = form; }, [form]);
 
   const patch = (p: Partial<Form>) => { setProblem(null); setForm((f) => ({ ...f, ...p })); };
-  const fresh = !editing && !params.nominal && !params.tujuan;
+  const fresh = !editing && !params.nominal && !params.tujuan && !params.asal;
 
   // isian yang ditutup tanpa disimpan dipulihkan bila dibuka lagi dalam 10 menit
   useEffect(() => {
