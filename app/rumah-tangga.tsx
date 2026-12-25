@@ -3,7 +3,6 @@ import { useEffect, useRef, useState, type ComponentRef } from 'react';
 import { Pressable, Share, TextInput, View } from 'react-native';
 import { copy } from '@/copy/id';
 import { db, startSync } from '@/data/powersync/db';
-import { isSyncConfigured } from '@/data/env';
 import { useData } from '@/data/queries/DataProvider';
 import { createHousehold, joinHousehold } from '@/data/repo/households';
 import { useSession } from '@/data/session';
@@ -37,8 +36,8 @@ export default function RumahTangga() {
   if (data.me && (done || step === 'pilih')) return <Redirect href="/dompet-awal" />;
 
   const sync = async () => {
-    await startSync();
-    if (isSyncConfigured) await db.waitForFirstSync();
+    // tunggu sinkron pertama hanya bila benar-benar tersambung; kalau tidak, waitForFirstSync menggantung
+    if (await startSync()) await db.waitForFirstSync();
   };
 
   const run = async (fn: () => Promise<void>) => {
