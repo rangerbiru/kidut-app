@@ -9,7 +9,7 @@ import { useData } from '@/data/queries/DataProvider';
 import { byId } from '@/data/queries/select';
 import { GoalSheet } from '@/features/GoalSheet';
 import { space, stroke, useTheme } from '@/theme';
-import { Button, EmptyState, Icon, Notice, Paper, PressScale, ProgressBar, Screen, Txt } from '@/ui';
+import { Button, EmptyState, Icon, Notice, Paper, PressScale, ProgressBar, Screen, SettingsButton, Txt } from '@/ui';
 
 export default function Tabungan() {
   const data = useData();
@@ -29,7 +29,7 @@ export default function Tabungan() {
   const openDebts = data.debts.filter((d) => !d.settled_at).length;
 
   return (
-    <Screen title={copy.savings.title} footer={goals.length ? <Button label={copy.savings.create} onPress={() => setCreating(true)} /> : undefined}>
+    <Screen title={copy.savings.title} right={<SettingsButton />} footer={goals.length ? <Button label={copy.savings.create} onPress={() => setCreating(true)} /> : undefined}>
       <View style={{ paddingHorizontal: space.x5, paddingTop: space.x2, gap: space.x3 }}>
         {goals.length ? (
           <Txt>

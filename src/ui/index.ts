@@ -20,6 +20,7 @@ export * from './PressScale';
 export * from './ProgressBar';
 export * from './Screen';
 export * from './Segmented';
+export * from './SettingsButton';
 export * from './Sheet';
 export * from './Skeleton';
 export * from './Snackbar';

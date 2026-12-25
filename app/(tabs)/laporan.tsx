@@ -14,7 +14,7 @@ import { CyclePicker } from '@/features/CyclePicker';
 import { exportCsv, exportPdf } from '@/services/export';
 import { useSnackbar } from '@/store/snackbar';
 import { duration, easeOut, hueOf, hues, icon as iconSize, radius, size, space, stroke, useTheme } from '@/theme';
-import { Button, EmptyState, HueIcon, Money, OwnerStamp, Paper, PressScale, Screen, SectionTitle, Txt } from '@/ui';
+import { Button, EmptyState, HueIcon, Money, OwnerStamp, Paper, PressScale, Screen, SectionTitle, SettingsButton, Txt } from '@/ui';
 
 export default function Laporan() {
   const { scheme } = useTheme();
@@ -38,7 +38,7 @@ export default function Laporan() {
   const run = (fn: () => Promise<void>) => fn().catch((e) => useSnackbar.getState().show({ message: errorText(e) }));
 
   return (
-    <Screen title={copy.tabs.report} contentStyle={{ paddingTop: space.x2 }}>
+    <Screen title={copy.tabs.report} right={<SettingsButton />} contentStyle={{ paddingTop: space.x2 }}>
       <CyclePicker cycle={cycle} canNext={cycle.start < data.cycle.start} onShift={(by) => setCycle(shiftCycle(cycle, by, data.startDay))} />
       {empty ? (
         <EmptyState icon="ChartBar" text={copy.report.empty} actionLabel={copy.common.record} onAction={() => router.push('/tambah')} primary />

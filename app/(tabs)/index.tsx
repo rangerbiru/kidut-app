@@ -17,10 +17,7 @@ import { SwipeRow } from '@/features/SwipeRow';
 import { useSyncState } from '@/features/useSyncState';
 import { useSnackbar } from '@/store/snackbar';
 import { alpha, icon as iconSize, radius, size, space, stroke, useTheme, withAlpha } from '@/theme';
-import {
-  Button, DayHeader, haptic, Icon, IconButton, LedgerRow, ListRow, Money, OwnerStamp, PressScale, ProgressBar, Screen,
-  BannerArt, Paper, SectionTitle, Sheet, SyncStatus, Txt,
-} from '@/ui';
+import { BannerArt, Button, DayHeader, haptic, Icon, IconButton, LedgerRow, ListRow, Money, OwnerStamp, Paper, PressScale, ProgressBar, Screen, SectionTitle, SettingsButton, Sheet, SyncStatus, Txt } from '@/ui';
 
 export default function Beranda() {
   const data = useData();
@@ -47,7 +44,7 @@ export default function Beranda() {
           {sync.kind === 'synced' ? null : <SyncStatus state={sync} compact />}
         </View>
         <IconButton icon={hidden ? 'EyeSlash' : 'Eye'} accessibilityLabel={hidden ? copy.home.show : copy.home.hide} onPress={() => setKv('hideAmounts', hidden ? '0' : '1')} />
-        <IconButton icon="GearSix" accessibilityLabel={copy.home.settings} onPress={() => router.push('/setelan')} />
+        <SettingsButton />
       </View>
 
       <Paper style={{ marginTop: space.x2 }}>
@@ -129,7 +126,7 @@ function Sentence({ hidden, onDetail }: { hidden: boolean; onDetail: () => void 
   // banner hijau brand (sama dengan tombol + di navbar); teks sekunder = onBrand sedikit redup, bukan abu
   const soft = { color: withAlpha(colors.onBrand, alpha.onColor) };
   return (
-    <View style={{ backgroundColor: colors.brand, paddingHorizontal: space.x5, paddingTop: space.x5, paddingBottom: space.x2 }}>
+    <View style={{ backgroundColor: colors.brand, overflow: 'hidden', paddingHorizontal: space.x5, paddingTop: space.x5, paddingBottom: space.x2 }}>
       <BannerArt />
       {s.perHari > 0 ? (
         <>

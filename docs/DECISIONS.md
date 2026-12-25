@@ -43,3 +43,7 @@
 - Menyimpang dari larangan hero-metric card di 04 §9; atas permintaan pemilik.
 - Nama contoh di build pengembang: Arrafi (suami) dan Wulan (istri). Rumah contoh lama diganti namanya saat aplikasi dibuka (hanya `__DEV__`, hanya ID contoh).
 - Tanda nihil bisa dibatalkan ("Batalkan tanda nihil"), karena salah tekan sebelumnya tidak bisa diurungkan.
+
+## 2026-12-25 — Latar banner bertema keuangan, tombol Setelan di semua tab (permintaan pemilik)
+- `BannerArt` kini memakai ikon Phosphor besar (dompet, uang kertas, kartu, koin lime, celengan) di sisi kanan banner, di luar jalur teks; garis-garis dihapus. Tetap satu keluarga dengan sistem ikon.
+- Tombol roda gigi Setelan (`SettingsButton`) ada di kepala Beranda, Laporan, Belanja, dan Tabungan.

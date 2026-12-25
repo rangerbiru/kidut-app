@@ -14,7 +14,7 @@ import { errorText } from '@/features/authError';
 import { WalletSheet } from '@/features/pickers';
 import { useSnackbar } from '@/store/snackbar';
 import { alpha, icon as iconSize, size, space, stroke, useTheme, withAlpha } from '@/theme';
-import { Button, EmptyState, haptic, Icon, IconButton, ListRow, Money, Paper, PressScale, Screen, SectionTitle, Sheet, TextField, Txt } from '@/ui';
+import { Button, EmptyState, haptic, Icon, IconButton, ListRow, Money, Paper, PressScale, Screen, SectionTitle, SettingsButton, Sheet, TextField, Txt } from '@/ui';
 
 export default function Belanja() {
   const data = useData();
@@ -121,7 +121,7 @@ export default function Belanja() {
   return (
     <Screen
       title={copy.tabs.shopping}
-      right={<IconButton icon="DotsThree" accessibilityLabel={copy.shopping.manage} onPress={() => router.push('/belanja/atur')} />}
+      right={<><IconButton icon="DotsThree" accessibilityLabel={copy.shopping.manage} onPress={() => router.push('/belanja/atur')} /><SettingsButton /></>}
       footer={undefined}
     >
       {items.length ? (

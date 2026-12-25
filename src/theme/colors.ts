@@ -30,7 +30,7 @@ export const palettes: Record<Scheme, Palette> = {
 };
 
 /** Opasitas turunan yang disebut dokumen (stempel §7, redup lembar 06-MOTION §3.6, ripple §3.1). */
-export const alpha = { onColor: 0.84, wash: 0.09, stamp: 0.14, scrim: 0.4, shadow: 0.12, ripple: 0.08 } as const;
+export const alpha = { onColor: 0.84, art: 0.2, wash: 0.09, stamp: 0.14, scrim: 0.4, shadow: 0.12, ripple: 0.08 } as const;
 
 /**
  * Warna kategori & ikon daftar: 8 rona, tanpa oranye (khusus peringatan) dan tanpa ungu.

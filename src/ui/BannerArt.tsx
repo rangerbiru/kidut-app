@@ -1,37 +1,29 @@
-import { StyleSheet } from 'react-native';
-import Svg, { Circle, G, Line } from 'react-native-svg';
+import { View, type ViewStyle } from 'react-native';
 import { alpha, useTheme } from '@/theme';
+import { Icon, type IconName } from './icons';
 
 /**
- * Latar banner Beranda: garis buku kas tipis dan tumpukan koin di pojok kanan.
+ * Latar banner Beranda: benda-benda keuangan (dompet, uang kertas, koin, kartu, celengan)
+ * berserak di sisi kanan, di luar jalur teks. Ikon Phosphor yang sama dengan sistem ikon aplikasi.
  * Murni hiasan: tidak dibaca pembaca layar dan tidak menangkap sentuhan.
  */
+const ITEMS: { icon: IconName; size: number; at: ViewStyle; turn: number; accent?: boolean }[] = [
+  { icon: 'Wallet', size: 92, at: { right: -8, top: 30 }, turn: -12 },
+  { icon: 'Money', size: 52, at: { right: 70, top: -10 }, turn: 16 },
+  { icon: 'CreditCard', size: 34, at: { right: 90, top: 56 }, turn: -22 },
+  { icon: 'Coins', size: 44, at: { right: 80, bottom: -2 }, turn: 8, accent: true },
+  { icon: 'PiggyBank', size: 42, at: { right: 4, bottom: -12 }, turn: 10 },
+];
+
 export function BannerArt() {
   const { colors } = useTheme();
-  const ink = colors.onBrand;
-  const rows = Array.from({ length: 9 }, (_, i) => 18 + i * 22);
   return (
-    <Svg
-      style={StyleSheet.absoluteFill}
-      viewBox="0 0 360 200"
-      preserveAspectRatio="xMaxYMid slice"
-      pointerEvents="none"
-      accessibilityElementsHidden
-      importantForAccessibility="no-hide-descendants"
-    >
-      <G opacity={alpha.ripple}>
-        {rows.map((y) => <Line key={y} x1="0" x2="360" y1={y} y2={y} stroke={ink} strokeWidth="1" />)}
-      </G>
-      {/* koin: bidang tipis + cincin tepi + cincin dalam */}
-      {([[308, 44, 58], [338, 138, 42], [252, 150, 28]] as const).map(([cx, cy, r]) => (
-        <G key={`${cx}-${cy}`}>
-          <Circle cx={cx} cy={cy} r={r} fill={ink} opacity={alpha.wash} />
-          <Circle cx={cx} cy={cy} r={r} fill="none" stroke={ink} strokeWidth="2" opacity={alpha.stamp} />
-          <Circle cx={cx} cy={cy} r={r * 0.68} fill="none" stroke={ink} strokeWidth="1.5" opacity={alpha.stamp} />
-        </G>
+    <View pointerEvents="none" accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={{ position: 'absolute', top: 0, right: 0, bottom: 0, left: 0 }}>
+      {ITEMS.map((it) => (
+        <View key={it.icon} style={[{ position: 'absolute', transform: [{ rotate: `${it.turn}deg` }], opacity: it.accent ? alpha.scrim + alpha.art : alpha.art }, it.at]}>
+          <Icon name={it.icon} size={it.size} color={it.accent ? colors.lime : colors.onBrand} />
+        </View>
       ))}
-      <Circle cx="282" cy="102" r="6" fill={colors.lime} />
-      <Circle cx="352" cy="82" r="3" fill={colors.lime} opacity={alpha.scrim + alpha.scrim} />
-    </Svg>
+    </View>
   );
 }
