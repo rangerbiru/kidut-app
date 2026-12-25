@@ -33,5 +33,5 @@ Pasang di atas versi sebelumnya; data tetap ada.
 ## Verifikasi berkas
 
 ```
-SHA-256  (diisi setelah build)  Kidut-1.0.2.apk
+SHA-256  932e633eefcf0f59ea7576c0aa4d6d9fa0cc52b3a5916bf0bffb739ae247ca65  Kidut-1.0.2.apk
 ```
