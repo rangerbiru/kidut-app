@@ -41,5 +41,5 @@ Setelah memasang di HP Xiaomi/Redmi/POCO, cek Setelan → Notifikasi bank: akses
 ## Verifikasi berkas
 
 ```
-SHA-256  (diisi setelah build)  Kidut-1.0.1.apk
+SHA-256  bb28248baae775f8b52a091944680441d2d56eb8bc6e6f52f4e0d8ad1d820a23  Kidut-1.0.1.apk
 ```
