@@ -8,7 +8,7 @@ const config: ExpoConfig = {
   name: 'Kidut',
   slug: 'kidut',
   scheme: 'kidut',
-  version: '1.0.0',
+  version: '1.0.1',
   orientation: 'portrait',
   platforms: ['android'],
   userInterfaceStyle: 'automatic',
@@ -16,6 +16,7 @@ const config: ExpoConfig = {
   runtimeVersion: { policy: 'appVersion' },
   android: {
     package: 'com.kidut.app',
+    versionCode: 2,
     adaptiveIcon: {
       backgroundColor: brand,
       foregroundImage: './assets/android-icon-foreground.png',

@@ -1,0 +1,43 @@
+# Kidut 1.0.1
+
+Perbaikan dari uji pertama di HP, ditambah foto profil.
+
+## Baru
+
+- **Foto profil**: Setelan → Profil (atau ketuk foto di kiri atas Beranda). Pilih dari galeri atau kamera. Foto tampil menggantikan inisial di catatan, dompet, dan laporan, juga di HP pasangan.
+- **Hapus target tabungan**: dari halaman target. Bila masih ada saldo, Kidut mengajak memindahkannya dulu supaya uang tidak hilang dari catatan.
+- **Laporan lebih lengkap**: perbandingan dengan siklus lalu, rata-rata pengeluaran per hari, persen per kategori, dan tiga pengeluaran terbesar. Ekspor CSV/PDF pindah ke ikon di kepala layar.
+
+## Diperbaiki
+
+- Setelah daftar, aplikasi tidak lagi tertahan di "Menyiapkan data…". Akun baru langsung ke layar rumah tangga. Layar tunggu saat masuk di HP baru kini jelas, dengan tombol Coba lagi bila lama.
+- **Belanja**:
+  - Semua item bisa dihapus.
+  - Batal centang satu item dari "bayar sekaligus" tidak lagi membatalkan item lain.
+  - Ketuk baris langsung membuka lembar item.
+  - Pilihan kategori kembali di Tambah item.
+- **Widget**: isi menyesuaikan ukuran kotak di layar utama, jadi tombol Keluar/Masuk tidak lagi keluar kotak.
+- **Placeholder** di semua kolom isian kini rata tengah.
+- **Tambah**:
+  - Pintasan "Isi otomatis dari kalimat" jadi ikon kecil Aa di kanan atas.
+  - Keypad berjarak dari bawah layar.
+- **Utang-piutang** pindah ke Setelan.
+- **Pembaca notifikasi**:
+  - Kalimat "mengirim", "kirim uang", dan "transfer" kini dikenali sebagai uang keluar.
+  - Ada petunjuk "Mulai otomatis" untuk HP Xiaomi, Redmi, dan POCO.
+
+## Pemasangan
+
+Pasang di atas versi 1.0.0; data tetap ada. Android 7.0 atau lebih baru, HP 64-bit (arm64).
+
+Setelah memasang di HP Xiaomi/Redmi/POCO, cek Setelan → Notifikasi bank: akses notifikasi dan **Mulai otomatis** kadang perlu dinyalakan lagi.
+
+## Untuk pemilik server
+
+Foto profil butuh satu langkah di Supabase: jalankan `supabase/migrations/20261225000000_avatars.sql` di SQL Editor. Tanpa itu, foto hanya tampil di HP masing-masing.
+
+## Verifikasi berkas
+
+```
+SHA-256  (diisi setelah build)  Kidut-1.0.1.apk
+```
