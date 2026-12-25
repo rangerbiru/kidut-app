@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { MAX_AMOUNT } from '@/domain/rules';
+import { removeFromGroup, splitTotal } from '@/domain/shopping';
 import type { Item } from '../rows';
 import { insert, newId, nowIso, patchRow, softDelete, update, write } from './base';
 import { insertTransaction } from './transactions';
@@ -18,43 +19,73 @@ export const archiveTemplate = (id: string) => patchRow('shopping_templates', id
 export const reorderTemplates = (ids: string[]) =>
   write(async (tx) => { for (const [i, id] of ids.entries()) await update(tx, 'shopping_templates', id, { sort_order: i }); });
 
-/** Item tambahan hanya untuk siklus ini. */
-export async function addItem(householdId: string, cycleStart: string, name: string, amount: number) {
+/** Item tambahan hanya untuk siklus ini. Kategori = label di daftar; kosong → kategori belanja bawaan saat dibayar. */
+export async function addItem(householdId: string, cycleStart: string, name: string, amount: number, categoryId: string | null) {
   await write((tx) => insert(tx, 'shopping_items', {
     id: newId(), household_id: householdId, cycle_start: cycleStart, name: itemName.parse(name),
-    estimate: estimate.parse(amount), quantity_note: '', sort_order: 1000, created_at: nowIso(),
+    estimate: estimate.parse(amount), quantity_note: '', category_id: categoryId, sort_order: 1000, created_at: nowIso(),
   }));
 }
-export const deleteItem = (id: string) => softDelete('shopping_items', id);
+
+const noteOf = (items: { name: string }[]) => items.map((i) => i.name).join(', ').slice(0, 200);
 
 /**
- * Satu transaksi untuk satu atau banyak item (E9). Saat sekaligus, nominal total dicatat di item pertama
- * dan 0 di lainnya supaya ringkasan "nyata" tetap benar.
+ * Satu transaksi untuk satu atau banyak item (E9). Total dibagi ke tiap item sesuai perkiraannya,
+ * supaya satu item bisa dibatalkan sendiri tanpa ikut membatalkan yang lain.
  */
 export async function payItems(items: Item[], opts: { householdId: string; memberId: string; walletId: string; categoryId: string; amount: number }) {
+  const shares = splitTotal(opts.amount, items.map((i) => i.estimate));
   await write(async (tx) => {
     const txId = await insertTransaction(tx, {
       household_id: opts.householdId, created_by: opts.memberId, kind: 'keluar', amount: opts.amount,
-      wallet_id: opts.walletId, category_id: opts.categoryId, source: 'belanja',
-      note: items.map((i) => i.name).join(', ').slice(0, 200),
+      wallet_id: opts.walletId, category_id: opts.categoryId, source: 'belanja', note: noteOf(items),
     });
-    for (const [i, item] of items.entries()) {
-      await update(tx, 'shopping_items', item.id, { actual: i === 0 ? opts.amount : 0, checked_by: opts.memberId, checked_at: nowIso(), transaction_id: txId });
+    for (const [k, item] of items.entries()) {
+      await update(tx, 'shopping_items', item.id, { actual: shares[k]!, checked_by: opts.memberId, checked_at: nowIso(), transaction_id: txId });
     }
   });
 }
 
-/** Batal centang: transaksinya di-soft-delete; semua item yang dibayar bersama ikut batal. */
-export async function uncheckItems(items: Item[], transactionId: string | null) {
-  await write(async (tx) => {
-    for (const i of items) await update(tx, 'shopping_items', i.id, { actual: null, checked_by: null, checked_at: null, transaction_id: null });
-    if (transactionId) await update(tx, 'transactions', transactionId, { deleted_at: nowIso() });
+/** Keadaan sebelum batal centang, untuk Urungkan. */
+export interface UncheckSnapshot { items: Item[]; transactionId: string | null; amount: number | null; note: string | null }
+
+/**
+ * Batal centang SATU item. Bila dibayar bersama item lain, transaksinya dikurangi sebesar bagian item itu
+ * (dihitung ulang dari perkiraan, jadi juga benar untuk data lama yang totalnya di item pertama).
+ * Item terakhir dalam grup → transaksinya di-soft-delete.
+ */
+export async function uncheckItem(item: Item, group: Item[]): Promise<UncheckSnapshot> {
+  return write(async (tx) => {
+    const txRow = item.transaction_id
+      ? await tx.getOptional<{ amount: number; note: string | null }>('SELECT amount, note FROM transactions WHERE id = ?', [item.transaction_id])
+      : null;
+    const snapshot: UncheckSnapshot = { items: group, transactionId: item.transaction_id, amount: txRow?.amount ?? null, note: txRow?.note ?? null };
+    await update(tx, 'shopping_items', item.id, { actual: null, checked_by: null, checked_at: null, transaction_id: null });
+    if (!item.transaction_id || !txRow) return snapshot;
+    const next = removeFromGroup(txRow.amount, group.map((i) => ({ id: i.id, estimate: i.estimate })), item.id);
+    if (!next.shares.length) {
+      await update(tx, 'transactions', item.transaction_id, { deleted_at: nowIso() });
+      return snapshot;
+    }
+    const rest = group.filter((i) => i.id !== item.id);
+    await update(tx, 'transactions', item.transaction_id, { amount: next.total, note: noteOf(rest) });
+    for (const s of next.shares) await update(tx, 'shopping_items', s.id, { actual: s.actual });
+    return snapshot;
   });
 }
 
-export async function recheckItems(items: Item[], transactionId: string | null) {
+export async function undoUncheck(snap: UncheckSnapshot) {
   await write(async (tx) => {
-    for (const i of items) await update(tx, 'shopping_items', i.id, { actual: i.actual, checked_by: i.checked_by, checked_at: i.checked_at, transaction_id: i.transaction_id });
-    if (transactionId) await update(tx, 'transactions', transactionId, { deleted_at: null });
+    for (const i of snap.items) {
+      await update(tx, 'shopping_items', i.id, { actual: i.actual, checked_by: i.checked_by, checked_at: i.checked_at, transaction_id: i.transaction_id, deleted_at: null });
+    }
+    if (snap.transactionId) await update(tx, 'transactions', snap.transactionId, { amount: snap.amount, note: snap.note, deleted_at: null });
   });
+}
+
+/** Hapus item dari daftar siklus ini. Yang sudah dibayar dibatalkan dulu, supaya transaksinya ikut benar. */
+export async function deleteItem(item: Item, group: Item[]): Promise<UncheckSnapshot> {
+  const snap = item.checked_at ? await uncheckItem(item, group) : { items: [item], transactionId: null, amount: null, note: null };
+  await softDelete('shopping_items', item.id);
+  return snap;
 }

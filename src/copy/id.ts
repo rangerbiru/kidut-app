@@ -162,7 +162,7 @@ export const copy = {
     bulk: (n: number, total: string) => `Bayar ${n} item sekaligus · ${total}`, total: 'Total yang dibayar', selectMode: (n: number) => `${n} dipilih`, unchecked: 'Centang dibatalkan',
     empty: 'Daftar belanja bulanan masih kosong. Tambahkan yang selalu dibeli tiap bulan, nanti muncul sendiri di awal siklus.',
     name: 'Nama barang', quantity: 'Jumlah (mis. 10 kg)', estimateField: 'Estimasi harga', category: 'Kategori', archive: 'Arsipkan', up: 'Naikkan', down: 'Turunkan',
-    removeItem: 'Hapus item', check: (name: string) => `Tandai ${name} sudah dibeli`, uncheck: (name: string) => `Batalkan centang ${name}`, addTemplate: 'Tambah ke daftar bulanan',
+    removeItem: 'Hapus dari daftar', removed: 'Item dihapus.', select: (name: string) => `Pilih ${name} untuk dibayar sekaligus`, check: (name: string) => `Tandai ${name} sudah dibeli`, uncheck: (name: string) => `Batalkan centang ${name}`, uncheckAction: 'Batal centang', paidBy: (who: string, date: string) => `Dibayar ${who} · ${date}`, paidShare: 'Bagian item ini', selectHint: 'Ketuk lingkaran untuk memilih beberapa item.', addTemplate: 'Tambah ke daftar bulanan',
   },
   savings: {
     title: 'Tabungan', sentence: (saved: string, n: number) => `Terkumpul ${saved} di ${n} target.`, needs: (amount: string) => `Butuh ${amount} per bulan.`,

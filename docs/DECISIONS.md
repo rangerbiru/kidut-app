@@ -88,3 +88,8 @@
 - **Daftar tertahan di "Menyiapkan data…"**: sinkron hanya dimulai saat aplikasi dibuka bila sudah ada sesi. Di HP baru belum ada sesi, dan setelah daftar tidak ada yang memulainya, sementara Gate membaca `db.currentStatus` yang tidak memicu render ulang. Kini sinkron dimulai setiap `userId` berubah, Gate memakai `useStatus()`, dan akun yang baru mendaftar (`fresh`) langsung ke layar rumah tangga tanpa menunggu.
 - **Layar tunggu**: logo, judul "Menyiapkan buku kas kalian", indikator putar. Setelah 20 detik berganti pesan dengan tombol Coba lagi dan Keluar akun, supaya tidak pernah buntu.
 - **Widget**: isi menyesuaikan ukuran kotak dari launcher (`layoutSummary`, diuji). Baris bulan dibuang lebih dulu, lalu judul. Tombol menyusut sampai 32 dp, dan ikon disembunyikan di kotak sempit, supaya tombol tidak keluar kotak.
+
+## 2026-12-25 — Belanja: hapus, batal centang per item, ketuk baris, kategori
+- Bayar sekaligus kini membagi total ke tiap item sesuai perkiraan (`splitTotal`, sisa pembulatan di item terakhir), menggantikan "total di item pertama, 0 di lainnya". Batal centang hanya membatalkan item itu: transaksinya dikurangi sebesar bagiannya (`removeFromGroup`, dihitung ulang dari perkiraan, jadi data lama juga benar). Item terakhir dibatalkan → transaksi di-soft-delete. Ada Urungkan.
+- Ketuk baris membuka lembar item (bayar, atau rincian bila sudah dibeli). Lingkaran untuk memilih beberapa item. Hapus ada di lembar dan berlaku untuk semua item, termasuk dari daftar bulanan dan yang sudah dibayar (dibatalkan dulu).
+- Tambah item kembali punya pilihan kategori (label), bawaannya Belanja Dapur.
