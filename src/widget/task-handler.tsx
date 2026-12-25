@@ -7,5 +7,5 @@ import { renderKidutWidget } from './render';
 export async function widgetTaskHandler({ widgetInfo, widgetAction, renderWidget }: WidgetTaskHandlerProps) {
   if (widgetAction === 'WIDGET_DELETED') return;
   const raw = createMMKV({ id: 'kidut-widget' }).getString('snapshot');
-  renderWidget(renderKidutWidget(widgetInfo.widgetName, raw ? (JSON.parse(raw) as WidgetSnapshot) : null));
+  renderWidget(renderKidutWidget(widgetInfo.widgetName, raw ? (JSON.parse(raw) as WidgetSnapshot) : null, widgetInfo));
 }

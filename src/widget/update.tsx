@@ -4,6 +4,6 @@ import { renderKidutWidget, WIDGETS } from './render';
 
 export async function updateWidgets(snapshot: WidgetSnapshot) {
   for (const widgetName of WIDGETS) {
-    await requestWidgetUpdate({ widgetName, renderWidget: () => renderKidutWidget(widgetName, snapshot) });
+    await requestWidgetUpdate({ widgetName, renderWidget: (info) => renderKidutWidget(widgetName, snapshot, info) });
   }
 }

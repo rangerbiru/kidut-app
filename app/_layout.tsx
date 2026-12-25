@@ -1,5 +1,5 @@
 import { GoogleSans_400Regular, GoogleSans_500Medium, GoogleSans_700Bold } from '@expo-google-fonts/google-sans';
-import { PowerSyncContext } from '@powersync/react-native';
+import { PowerSyncContext, useStatus } from '@powersync/react-native';
 import { useFonts } from 'expo-font';
 import * as Notifications from 'expo-notifications';
 import { router, Stack, useSegments } from 'expo-router';
@@ -8,15 +8,15 @@ import { useEffect, useState } from 'react';
 import { AppState, View } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-context';
-import { copy } from '@/copy/id';
 import { isSyncConfigured } from '@/data/env';
 import { onDataChange } from '@/data/events';
 import { db, startSync } from '@/data/powersync/db';
 import { DataProvider, useData } from '@/data/queries/DataProvider';
 import { approveTransaction } from '@/data/repo/transactions';
 import { useSession } from '@/data/session';
-import { Screen, Skeleton, SnackbarHost, Txt } from '@/ui';
+import { Screen, Skeleton, SnackbarHost } from '@/ui';
 import { LockGate } from '@/features/LockScreen';
+import { PreparingScreen } from '@/features/PreparingScreen';
 import { registerBackgroundTasks, recordNihil } from '@/services/background';
 import { runMaintenance } from '@/services/maintenance';
 import { setupNotifications } from '@/services/reminders';
@@ -76,9 +76,16 @@ function Gate() {
   const segments = useSegments();
   const userId = useSession((s) => s.userId);
   const onboarded = useSession((s) => s.onboarded);
+  const fresh = useSession((s) => s.fresh);
+  const syncStatus = useStatus();
   const signedIn = !!userId;
   const member = !!data.me;
   const inApp = signedIn && member && onboarded;
+
+  // saat aplikasi dibuka belum ada sesi (HP baru); begitu daftar/masuk, sinkron harus dimulai di sini
+  useEffect(() => {
+    if (userId) startSync().catch((e) => console.warn('sync', e));
+  }, [userId]);
 
   useEffect(() => {
     if (!inApp) return;
@@ -104,16 +111,9 @@ function Gate() {
 
   // masuk di HP baru: tunggu unduhan pertama sebelum memutuskan "belum punya rumah tangga"
   // onboarded tanpa anggota = data lokal belum terbaca; jangan sampai tidak ada rute yang boleh dibuka
-  const waiting = signedIn && !member && (data.loading || onboarded || (isSyncConfigured && !db.currentStatus.hasSynced));
-  if (waiting) {
-    return (
-      <Screen>
-        <Skeleton />
-        <Txt tone="ink2" style={{ paddingHorizontal: space.x5 }}>{copy.household.preparing}</Txt>
-        <Txt variant="caption" tone="ink3" style={{ paddingHorizontal: space.x5 }}>{copy.household.preparingHint}</Txt>
-      </Screen>
-    );
-  }
+  // akun yang baru mendaftar pasti belum punya rumah tangga: langsung ke layar rumah tangga
+  const waiting = signedIn && !member && !fresh && (data.loading || onboarded || (isSyncConfigured && !syncStatus.hasSynced));
+  if (waiting) return <PreparingScreen />;
 
   // jangan menggambar angka dari data yang belum terbaca (tampak seperti saldo Rp 0)
   if (inApp && data.loading) {

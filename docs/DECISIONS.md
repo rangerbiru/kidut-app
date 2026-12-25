@@ -83,3 +83,8 @@
 ## 2026-12-25 — Hapus target tabungan
 - Target bisa dihapus dari halaman detailnya (tombol "Hapus target", bisa diurungkan lewat snackbar). Syarat: saldo dompet tabungannya Rp 0, diperiksa di repo dalam transaksi tulis. Bila masih ada saldo, muncul lembar yang mengajak memindahkan saldo (Tambah mode Pindah dengan dompet asal terisi, parameter `asal`).
 - Target di-soft-delete, dompetnya diarsipkan (bukan dihapus) supaya riwayat setoran lama tetap menampilkan nama dompet.
+
+## 2026-12-25 — Perbaikan setelah uji APK: daftar, layar tunggu, widget
+- **Daftar tertahan di "Menyiapkan data…"**: sinkron hanya dimulai saat aplikasi dibuka bila sudah ada sesi. Di HP baru belum ada sesi, dan setelah daftar tidak ada yang memulainya, sementara Gate membaca `db.currentStatus` yang tidak memicu render ulang. Kini sinkron dimulai setiap `userId` berubah, Gate memakai `useStatus()`, dan akun yang baru mendaftar (`fresh`) langsung ke layar rumah tangga tanpa menunggu.
+- **Layar tunggu**: logo, judul "Menyiapkan buku kas kalian", indikator putar. Setelah 20 detik berganti pesan dengan tombol Coba lagi dan Keluar akun, supaya tidak pernah buntu.
+- **Widget**: isi menyesuaikan ukuran kotak dari launcher (`layoutSummary`, diuji). Baris bulan dibuang lebih dulu, lalu judul. Tombol menyusut sampai 32 dp, dan ikon disembunyikan di kotak sempit, supaya tombol tidak keluar kotak.

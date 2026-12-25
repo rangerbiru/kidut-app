@@ -31,6 +31,7 @@ export function AuthForm({ mode }: { mode: 'masuk' | 'daftar' }) {
         : await supabase.auth.signInWithPassword(credentials);
       if (failed) throw failed;
       if (!data.session) throw new Error('generic');
+      useSession.getState().setFresh(signUp);
       setUserId(data.session.user.id);
     } catch (e) {
       setError(errorText(e));

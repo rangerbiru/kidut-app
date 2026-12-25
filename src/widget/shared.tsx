@@ -11,7 +11,8 @@ const PATHS = {
   masuk: 'M197.66 69.66 83.31 184H168a8 8 0 0 1 0 16H64a8 8 0 0 1-8-8V88a8 8 0 0 1 16 0v84.69L186.34 58.34a8 8 0 0 1 11.32 11.32Z',
 };
 
-export function QuickButton({ kind, scheme, bordered }: { kind: 'keluar' | 'masuk'; scheme: Scheme; bordered?: boolean }) {
+/** compact: kotak sempit, ikon disembunyikan supaya teks tidak keluar dari tombol. */
+export function QuickButton({ kind, scheme, bordered, compact }: { kind: 'keluar' | 'masuk'; scheme: Scheme; bordered?: boolean; compact?: boolean }) {
   const c = widgetPalette(scheme);
   const color = kind === 'masuk' ? c.brand : c.ink;
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256"><path fill="${color}" d="${PATHS[kind]}"/></svg>`;
@@ -25,8 +26,8 @@ export function QuickButton({ kind, scheme, bordered }: { kind: 'keluar' | 'masu
         ...(bordered ? { backgroundColor: c.sunken, borderRadius: radius.md } : {}),
       }}
     >
-      <SvgWidget svg={svg} style={{ width: icon.row, height: icon.row }} />
-      <TextWidget text={copy.kind[kind]} style={{ fontSize: 14, fontFamily: 'GoogleSans_700Bold', color }} />
+      {compact ? null : <SvgWidget svg={svg} style={{ width: icon.row, height: icon.row }} />}
+      <TextWidget text={copy.kind[kind]} maxLines={1} style={{ fontSize: compact ? 13 : 14, fontFamily: 'GoogleSans_700Bold', color }} />
     </FlexWidget>
   );
 }

@@ -127,7 +127,7 @@ export const copy = {
     title: 'Rumah tangga', create: 'Buat rumah tangga baru', createHint: 'Kamu yang pertama. Nanti pasangan bergabung pakai kode.',
     join: 'Gabung pakai kode', joinHint: 'Pasanganmu sudah membuat. Minta 6 angka kodenya.',
     code: 'Kode rumah tangga', codeHint: 'Kirim kode ini ke pasanganmu.', share: 'Bagikan kode', shareText: (code: string) => `Gabung ke rumah tangga kita di Kidut. Kodenya ${code}.`,
-    joinCta: 'Gabung', enterCode: 'Kode 6 angka', preparing: 'Menyiapkan data…', preparingHint: 'Butuh internet sekali ini saja.',
+    joinCta: 'Gabung', enterCode: 'Kode 6 angka', preparing: 'Menyiapkan buku kas kalian', preparingHint: 'Mengambil catatan dari server. Butuh internet sekali ini saja.', preparingSlow: 'Masih menunggu server. Pastikan internet menyala, lalu coba lagi.', retry: 'Coba lagi',
     signOut: 'Keluar akun',
   },
   onboarding: {
