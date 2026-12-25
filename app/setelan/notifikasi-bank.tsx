@@ -1,6 +1,6 @@
 import { useQuery } from '@powersync/react-native';
 import { useEffect, useState } from 'react';
-import { AppState, View } from 'react-native';
+import { AppState, Linking, Platform, View } from 'react-native';
 import { copy } from '@/copy/id';
 import { useData } from '@/data/queries/DataProvider';
 import { saveSource } from '@/data/repo/sources';
@@ -12,6 +12,9 @@ import { ListRow, Notice, Paper, Screen, SectionTitle, SwitchRow, TextField, Txt
 import { listener } from '../../modules/kidut-notification-listener';
 
 /** Nama package bawaan; bisa diubah karena belum diverifikasi di HP kalian (lihat layar Pengembang). */
+/** Xiaomi/Redmi/POCO menolak menyambungkan pembaca notifikasi bila izin Mulai otomatis mati (log: AutoStartManagerService). */
+const NEEDS_AUTOSTART = Platform.OS === 'android' && /xiaomi|redmi|poco/i.test(String((Platform.constants as { Manufacturer?: string }).Manufacturer ?? ''));
+
 const DEFAULTS: Record<Provider, string> = {
   bsi: 'co.id.bankbsi.superapp', jago: 'com.jago.digitalBanking', gopay: 'com.gojek.gopay', dana: 'id.dana', shopeepay: 'com.shopee.id',
 };
@@ -48,6 +51,9 @@ export default function NotifikasiBank() {
       <Paper>
         <ListRow icon="BellSimple" title={b.permission} subtitle={status.permission ? b.granted : b.denied} right={status.permission ? null : <Txt variant="label" tone="brand">{b.fix}</Txt>} onPress={listener.openPermissionSettings} />
         <ListRow icon="Lightning" title={b.battery} subtitle={status.battery ? b.batteryOk : b.batteryBad} right={status.battery ? null : <Txt variant="label" tone="brand">{b.fix}</Txt>} onPress={listener.openBatterySettings} />
+        {NEEDS_AUTOSTART ? (
+          <ListRow icon="ArrowsClockwise" title={b.autostart} subtitle={b.autostartHint} right={<Txt variant="label" tone="brand">{b.fix}</Txt>} onPress={() => { void Linking.openSettings(); }} />
+        ) : null}
       </Paper>
       {(Object.keys(DEFAULTS) as Provider[]).map((provider) => {
         const source = sourceOf(provider);

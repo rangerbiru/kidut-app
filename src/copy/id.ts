@@ -72,7 +72,8 @@ export const copy = {
   bank: {
     permission: 'Akses notifikasi', granted: 'Sudah diizinkan', denied: 'Belum diizinkan', fix: 'Buka pengaturan', battery: 'Penghemat baterai', batteryOk: 'Kidut tidak dibatasi', batteryBad: 'Bisa menghentikan pembacaan notifikasi',
     sources: 'Sumber', packageName: 'Nama package', target: 'Dompet tujuan', enabled: 'Baca notifikasi', unavailable: 'Fitur ini hanya ada di aplikasi Android yang dibangun sendiri.',
-    note: 'Teks notifikasi tidak dikirim ke mana pun. Hasil bacaan selalu jadi draf yang kamu setujui dulu.', waiting: 'Draf otomatis menyala setelah contoh notifikasi asli dari HP kalian diolah.',
+    note: 'Teks notifikasi tidak dikirim ke mana pun. Hasil bacaan selalu jadi draf yang kamu setujui dulu.', waiting: 'Kidut membaca nominal dan arah dari notifikasi. Bila ragu, tidak ada draf yang dibuat.',
+    autostart: 'Mulai otomatis', autostartHint: 'HP Xiaomi, Redmi, dan POCO memblokir pembaca notifikasi bila ini mati. Nyalakan di info aplikasi.',
   },
   dev: {
     seen: 'Package yang mengirim notifikasi (14 hari)', none: 'Belum ada.', record: 'Rekam contoh notifikasi', recordHint: 'Menyimpan teks asli di HP ini selama 14 hari.',
