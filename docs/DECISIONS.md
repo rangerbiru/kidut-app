@@ -93,3 +93,8 @@
 - Bayar sekaligus kini membagi total ke tiap item sesuai perkiraan (`splitTotal`, sisa pembulatan di item terakhir), menggantikan "total di item pertama, 0 di lainnya". Batal centang hanya membatalkan item itu: transaksinya dikurangi sebesar bagiannya (`removeFromGroup`, dihitung ulang dari perkiraan, jadi data lama juga benar). Item terakhir dibatalkan → transaksi di-soft-delete. Ada Urungkan.
 - Ketuk baris membuka lembar item (bayar, atau rincian bila sudah dibeli). Lingkaran untuk memilih beberapa item. Hapus ada di lembar dan berlaku untuk semua item, termasuk dari daftar bulanan dan yang sudah dibayar (dibatalkan dulu).
 - Tambah item kembali punya pilihan kategori (label), bawaannya Belanja Dapur.
+
+## 2026-12-25 — Foto profil
+- Pemilik menyetujui `expo-image-picker` dan penyimpanan tersinkron. Kolom `members.avatar_url` + bucket Storage publik `avatars` (path `<household_id>/<member_id>-<waktu>.jpg`, hanya anggota rumah tangga yang boleh menulis): `supabase/migrations/20261225000000_avatars.sql`.
+- Offline-first: foto disalin ke folder aplikasi dan langsung tampil (kv `avatarLocal:<id>`), diunggah saat ada internet (dicoba ulang di perawatan berkala), lalu `avatar_url` tersinkron ke pasangan.
+- `OwnerStamp` menampilkan foto bulat bila ada (cincin tipis warna pemilik tetap ada), inisial bila tidak. Layar baru Setelan → Profil (foto + nama); nama dipindah dari Anggota ke Profil. Foto di kepala Beranda membuka Profil.

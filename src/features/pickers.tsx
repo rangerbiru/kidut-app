@@ -27,7 +27,7 @@ export function WalletSheet({ visible, title, selected, exclude, onClose, onPick
         return (
           <View key={ownerId ?? 'bersama'}>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.x2, paddingTop: space.x2 }}>
-              <OwnerStamp owner={owner.key} initial={owner.initial} />
+              <OwnerStamp owner={owner.key} initial={owner.initial} photo={owner.photo} />
               <Txt variant="label" tone="ink2">{owner.name}</Txt>
             </View>
             {list.map((w) => (

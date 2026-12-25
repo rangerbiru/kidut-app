@@ -66,7 +66,7 @@ export default function SetelanDompet() {
       {groups.map((g) => (
         <View key={g.key}>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.x2, paddingHorizontal: space.x5, paddingTop: space.x5, paddingBottom: space.x2 }}>
-            <OwnerStamp owner={g.owner.key} initial={g.owner.initial} />
+            <OwnerStamp owner={g.owner.key} initial={g.owner.initial} photo={g.owner.photo} />
             <Txt variant="heading" accessibilityRole="header">{g.owner.name}</Txt>
           </View>
           <Paper>{g.list.map(row)}</Paper>

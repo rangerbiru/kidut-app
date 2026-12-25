@@ -48,7 +48,7 @@ export default function Dompet() {
     <Screen back title={wallet.name}>
       <View style={{ paddingHorizontal: space.x5, gap: space.x2 }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.x2 }}>
-          <OwnerStamp owner={owner.key} initial={owner.initial} />
+          <OwnerStamp owner={owner.key} initial={owner.initial} photo={owner.photo} />
           <Txt variant="label" tone="ink2">{`${owner.name} · ${copy.walletKind[wallet.kind]}`}</Txt>
         </View>
         <Money amount={balance} size="L" hidden={hidden} roll />

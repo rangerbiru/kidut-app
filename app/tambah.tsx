@@ -230,7 +230,7 @@ function Editor({ params, editing }: { params: Params; editing?: Tx }) {
     return (
       <Chip
         label={w ? w.name : label}
-        leading={owner ? <OwnerStamp owner={owner.key} initial={owner.initial} /> : null}
+        leading={owner ? <OwnerStamp owner={owner.key} initial={owner.initial} photo={owner.photo} /> : null}
         caret
         accessibilityLabel={w ? `${label}: ${w.name}, ${owner?.name}` : label}
         onPress={() => setOpen(target)}

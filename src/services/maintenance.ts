@@ -5,6 +5,7 @@ import { db } from '@/data/powersync/db';
 import type { Household, Member } from '@/data/rows';
 import { useSession } from '@/data/session';
 import { ingestNotifications } from './notification-ingest';
+import { uploadPendingAvatar } from '@/data/repo/avatar';
 import { generateDue } from './recurring';
 import { DRAFT_CATEGORY, notifyNow, rescheduleReminders } from './reminders';
 import { ensureShoppingCycle } from './shopping-cycle';
@@ -27,5 +28,7 @@ export async function runMaintenance() {
   await ensureShoppingCycle(household.id, cycleOf(today, household.cycle_start_day).start);
   await ingestNotifications(household.id, me.id);
   await rescheduleReminders(userId);
+  // foto profil yang dipilih saat offline
+  await uploadPendingAvatar().catch(() => false);
   await refreshWidgetNow();
 }

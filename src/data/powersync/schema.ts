@@ -8,7 +8,7 @@ const soft = { ...stamps, deleted_at: text } as const;
 
 const households = new Table({ name: text, cycle_start_day: int, invite_code: text, created_by: text, ...stamps });
 const members = new Table({
-  household_id: text, user_id: text, display_name: text, role: text, reminder_time: text, reminder_on: int, ...stamps,
+  household_id: text, user_id: text, display_name: text, role: text, reminder_time: text, reminder_on: int, avatar_url: text, ...stamps,
 });
 const wallets = new Table({
   household_id: text, name: text, owner_member_id: text, kind: text, provider: text, opening_balance: int,

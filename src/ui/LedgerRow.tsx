@@ -17,6 +17,7 @@ export interface LedgerRowProps {
   subtitle: string;
   owner: OwnerKey;
   ownerInitial: string;
+  ownerPhoto?: string | null;
   amount: number;
   kind: MoneyKind;
   time: string;
@@ -71,7 +72,7 @@ export function LedgerRow(p: LedgerRowProps) {
           <Txt numberOfLines={1}>{p.title}</Txt>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.x2 }}>
             <Txt variant="caption" tone="ink3" numberOfLines={1} style={{ flexShrink: 1 }}>{p.subtitle}</Txt>
-            <OwnerStamp owner={p.owner} initial={p.ownerInitial} />
+            <OwnerStamp owner={p.owner} initial={p.ownerInitial} photo={p.ownerPhoto} />
           </View>
         </View>
         <View style={{ alignItems: 'flex-end', marginLeft: space.x2 }}>

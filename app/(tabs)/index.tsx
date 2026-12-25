@@ -40,7 +40,11 @@ export default function Beranda() {
   return (
     <Screen>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.x3, paddingLeft: space.x5, paddingRight: space.x2, minHeight: size.button }}>
-        {data.me ? <OwnerStamp owner={data.me.role} initial={data.me.display_name.slice(0, 1).toUpperCase()} /> : null}
+        {data.me ? (
+          <PressScale onPress={() => router.push('/setelan/profil')} accessibilityRole="button" accessibilityLabel={copy.profile.open} hitSlop={(size.touch - size.avatarHeader) / 2}>
+            <OwnerStamp scale="header" owner={data.me.role} initial={data.me.display_name.slice(0, 1).toUpperCase()} photo={ownerOf(data, data.me.id).photo} />
+          </PressScale>
+        ) : null}
         <View style={{ flex: 1 }}>
           <Txt variant="label" numberOfLines={1}>{data.me ? copy.home.hello(data.me.display_name) : data.cycle.label}</Txt>
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', columnGap: space.x2 }}>
@@ -212,7 +216,7 @@ function Owners({ hidden, onPick }: { hidden: boolean; onPick: (id: string | nul
     const owner = ownerOf(data, ownerId);
     return (
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.x1 }}>
-        <OwnerStamp owner={owner.key} initial={owner.initial} />
+        <OwnerStamp owner={owner.key} initial={owner.initial} photo={owner.photo} />
         <Txt variant="caption" numberOfLines={1} style={{ flexShrink: 1, color: colors[ownerToken[owner.key]] }}>{owner.name}</Txt>
       </View>
     );

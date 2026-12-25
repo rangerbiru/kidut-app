@@ -110,6 +110,8 @@ import {
   CodeIcon,
   SignOutIcon,
   CopyIcon,
+  CameraIcon,
+  ImageSquareIcon,
   type IconProps,
 } from 'phosphor-react-native';
 
@@ -225,6 +227,8 @@ export const ICONS = {
   Code: CodeIcon,
   SignOut: SignOutIcon,
   Copy: CopyIcon,
+  Camera: CameraIcon,
+  ImageSquare: ImageSquareIcon,
 } as const satisfies Record<string, ComponentType<IconProps>>;
 
 export type IconName = keyof typeof ICONS;

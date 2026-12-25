@@ -20,6 +20,10 @@ export const size = {
   /** garis bawah LedgerRow mulai x = 56 */
   rowRuleStart: 56,
   stamp: 20,
+  /** foto profil di kepala Beranda */
+  avatarHeader: 32,
+  /** foto profil di Setelan → Profil */
+  avatar: 88,
   progress: 6,
   sheetHandleWidth: 36,
   sheetHandleHeight: 4,

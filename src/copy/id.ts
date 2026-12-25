@@ -42,6 +42,11 @@ export const copy = {
     month: (income: string, out: string) => `Masuk ${income} · Keluar ${out}`,
     drafts: (n: number) => `${n} draf menunggu dicek`,
   },
+  profile: {
+    title: 'Profil', open: 'Buka profil', photo: 'Foto profil', gallery: 'Pilih dari galeri', camera: 'Ambil foto', remove: 'Hapus foto',
+    saved: 'Foto profil diganti.', removed: 'Foto profil dihapus.', offline: 'Foto tersimpan di HP ini. Terkirim ke pasangan begitu ada internet.',
+    denied: 'Kidut belum diizinkan membuka galeri atau kamera. Izinkan di pengaturan HP.', hint: 'Foto ini tampil di catatan dan dompet milikmu, juga di HP pasangan.',
+  },
   settings: {
     title: 'Setelan', household: 'Rumah tangga', money: 'Uang', auto: 'Otomatis', look: 'Tampilan', security: 'Keamanan', other: 'Lainnya',
     members: 'Anggota & kode undangan', cycleDay: 'Tanggal mulai siklus', wallets: 'Dompet', categories: 'Kategori', budgets: 'Anggaran', recurring: 'Transaksi rutin', debts: 'Utang-piutang',

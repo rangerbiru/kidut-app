@@ -7,10 +7,14 @@ import type { IconName } from '@/ui/icons';
 import type { Category, Member, Tx, Wallet } from '../rows';
 import type { Data } from './DataProvider';
 
-export function ownerOf(data: Pick<Data, 'members'>, ownerMemberId: string | null): { key: OwnerKey; initial: string; name: string } {
+export type Owner = { key: OwnerKey; initial: string; name: string; photo: string | null };
+
+/** photo: foto lokal yang belum terunggah (kv avatarLocal:<id>) didahulukan, lalu URL server. */
+export function ownerOf(data: Pick<Data, 'members'> & Partial<Pick<Data, 'kv'>>, ownerMemberId: string | null): Owner {
   const m: Member | undefined = data.members.find((x) => x.id === ownerMemberId);
-  if (!m) return { key: 'bersama', initial: copy.owner.bersamaInitial, name: copy.owner.bersama };
-  return { key: m.role, initial: m.display_name.slice(0, 1).toUpperCase(), name: m.display_name };
+  if (!m) return { key: 'bersama', initial: copy.owner.bersamaInitial, name: copy.owner.bersama, photo: null };
+  const photo = data.kv?.[`avatarLocal:${m.id}`] ?? m.avatar_url ?? null;
+  return { key: m.role, initial: m.display_name.slice(0, 1).toUpperCase(), name: m.display_name, photo };
 }
 
 export const byId = <T extends { id: string }>(rows: T[]) => new Map(rows.map((r) => [r.id, r]));
@@ -50,6 +54,7 @@ export function ledgerProps(data: Data, t: Tx, categories: Map<string, Category>
     subtitle: t.note?.trim() ? `${categoryName} · ${walletName}` : walletName,
     owner: owner.key,
     ownerInitial: owner.initial,
+    ownerPhoto: owner.photo,
     amount: t.amount,
     kind: t.kind,
     time: jakartaTime(t.occurred_at),

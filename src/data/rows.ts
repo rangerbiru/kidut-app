@@ -4,7 +4,7 @@ import type { DebtLike, GoalLike, RuleLike, ShoppingLike, TxKind, TxLike, Wallet
 export interface Household { id: string; name: string; cycle_start_day: number; invite_code: string }
 export interface Member {
   id: string; household_id: string; user_id: string; display_name: string; role: 'suami' | 'istri';
-  reminder_time: string; reminder_on: number;
+  reminder_time: string; reminder_on: number; avatar_url: string | null;
 }
 export interface Wallet extends WalletLike {
   household_id: string; name: string; provider: string | null; sort_order: number;

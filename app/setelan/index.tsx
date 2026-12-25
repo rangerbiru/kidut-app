@@ -4,6 +4,7 @@ import { View } from 'react-native';
 import { copy } from '@/copy/id';
 import { db, pendingUploads } from '@/data/powersync/db';
 import { useData } from '@/data/queries/DataProvider';
+import { ownerOf } from '@/data/queries/select';
 import { setKv } from '@/data/repo/kv';
 import { useSession } from '@/data/session';
 import { supabase } from '@/data/supabase';
@@ -11,7 +12,7 @@ import { errorText } from '@/features/authError';
 import { exportCsv } from '@/services/export';
 import { useSnackbar } from '@/store/snackbar';
 import { size, space, usePreferences } from '@/theme';
-import { Button, ListRow, Paper, Screen, SectionTitle, Segmented, Sheet, SwitchRow, Txt } from '@/ui';
+import { Button, ListRow, OwnerStamp, Paper, Screen, SectionTitle, Segmented, Sheet, SwitchRow, Txt } from '@/ui';
 import { listener } from '../../modules/kidut-notification-listener';
 
 export default function Setelan() {
@@ -32,6 +33,17 @@ export default function Setelan() {
 
   return (
     <Screen back title={s.title}>
+      {data.me ? (
+        <Paper style={{ marginTop: space.x2 }}>
+          <ListRow
+            leading={<OwnerStamp scale="header" owner={data.me.role} initial={data.me.display_name.slice(0, 1).toUpperCase()} photo={ownerOf(data, data.me.id).photo} />}
+            title={data.me.display_name}
+            subtitle={copy.profile.title}
+            chevron
+            onPress={() => router.push('/setelan/profil')}
+          />
+        </Paper>
+      ) : null}
       <SectionTitle>{s.household}</SectionTitle>
       <Paper>
       {link('Users', s.members, '/setelan/anggota')}

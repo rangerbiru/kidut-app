@@ -77,7 +77,7 @@ export default function Laporan() {
             return (
               <View key={id} style={{ paddingHorizontal: space.x5, paddingVertical: space.x3, gap: space.x2 }}>
                 <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.x2 }}>
-                  <OwnerStamp owner={owner.key} initial={owner.initial} />
+                  <OwnerStamp owner={owner.key} initial={owner.initial} photo={owner.photo} />
                   <Txt style={{ flex: 1 }}>{owner.name}</Txt>
                 </View>
                 <Txt variant="caption" tabular tone="ink2">{`${copy.kind.keluar} ${money(v.out)} · ${copy.report.in} ${money(v.in)}`}</Txt>
