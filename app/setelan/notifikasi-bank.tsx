@@ -52,7 +52,7 @@ export default function NotifikasiBank() {
         <ListRow icon="BellSimple" title={b.permission} subtitle={status.permission ? b.granted : b.denied} right={status.permission ? null : <Txt variant="label" tone="brand">{b.fix}</Txt>} onPress={listener.openPermissionSettings} />
         <ListRow icon="Lightning" title={b.battery} subtitle={status.battery ? b.batteryOk : b.batteryBad} right={status.battery ? null : <Txt variant="label" tone="brand">{b.fix}</Txt>} onPress={listener.openBatterySettings} />
         {NEEDS_AUTOSTART ? (
-          <ListRow icon="ArrowsClockwise" title={b.autostart} subtitle={b.autostartHint} right={<Txt variant="label" tone="brand">{b.fix}</Txt>} onPress={() => { void Linking.openSettings(); }} />
+          <ListRow icon="ArrowsClockwise" title={b.autostart} subtitle={b.autostartHint} chevron onPress={() => { void Linking.openSettings(); }} />
         ) : null}
       </Paper>
       {(Object.keys(DEFAULTS) as Provider[]).map((provider) => {
