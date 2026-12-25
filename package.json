@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "main": "index.ts",
   "dependencies": {
-    "@expo-google-fonts/plus-jakarta-sans": "^0.4.2",
+    "@expo-google-fonts/google-sans": "^0.4.5",
     "@op-engineering/op-sqlite": "^18",
     "@powersync/common": "^2.5.1",
     "@powersync/react": "^2.3.1",

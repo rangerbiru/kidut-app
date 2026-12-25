@@ -1,11 +1,11 @@
 import type { TextStyle } from 'react-native';
 
-/** docs/04-DESIGN-SYSTEM.md §3. Hanya bobot 400/500/700/800. */
+/** docs/04-DESIGN-SYSTEM.md §3. Google Sans 400/500/700 (keluarga ini tidak punya 800; nominal besar memakai 700). */
 export const fontFamily = {
-  regular: 'PlusJakartaSans_400Regular',
-  medium: 'PlusJakartaSans_500Medium',
-  bold: 'PlusJakartaSans_700Bold',
-  extraBold: 'PlusJakartaSans_800ExtraBold',
+  regular: 'GoogleSans_400Regular',
+  medium: 'GoogleSans_500Medium',
+  bold: 'GoogleSans_700Bold',
+  extraBold: 'GoogleSans_700Bold',
 } as const;
 
 export type TypeVariant =

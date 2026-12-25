@@ -5,6 +5,7 @@ import Animated, {
   useSharedValue, withDelay, withSequence, withTiming,
 } from 'react-native-reanimated';
 import { alpha, duration, easeOut, icon as iconSize, radius, size, space, stroke, timing, useTheme, withAlpha } from '@/theme';
+import { HueIcon } from './HueIcon';
 import { Icon, type IconName } from './icons';
 import { Money, type MoneyKind } from './Money';
 import { OwnerStamp, type OwnerKey } from './OwnerStamp';
@@ -63,8 +64,8 @@ export function LedgerRow(p: LedgerRowProps) {
         accessibilityRole={p.onPress ? 'button' : undefined}
         style={{ minHeight: size.rowMin, flexDirection: 'row', alignItems: 'center', paddingHorizontal: space.x5 }}
       >
-        <View style={{ width: size.rowIconBox, height: size.rowIconBox, borderRadius: radius.md, backgroundColor: colors.sunken, alignItems: 'center', justifyContent: 'center', marginRight: space.x5 }}>
-          <Icon name={p.icon} size={iconSize.row} color={colors.ink} />
+        <View style={{ marginRight: space.x5 }}>
+          <HueIcon icon={p.icon} />
         </View>
         <View style={{ flex: 1, paddingVertical: space.x2 }}>
           <Txt numberOfLines={1}>{p.title}</Txt>

@@ -26,7 +26,7 @@ export function QuickButton({ kind, scheme, bordered }: { kind: 'keluar' | 'masu
       }}
     >
       <SvgWidget svg={svg} style={{ width: icon.row, height: icon.row }} />
-      <TextWidget text={copy.kind[kind]} style={{ fontSize: 14, fontFamily: 'PlusJakartaSans_700Bold', color }} />
+      <TextWidget text={copy.kind[kind]} style={{ fontSize: 14, fontFamily: 'GoogleSans_700Bold', color }} />
     </FlexWidget>
   );
 }

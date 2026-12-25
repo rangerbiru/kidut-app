@@ -30,3 +30,10 @@
 - **Nama package** bank/e-wallet hanya tampil di build pengembang (`__DEV__`); pengguna memakai bawaan. Menggantikan keputusan 2026-12-21 soal kolom package.
 - **Sakelar mati:** thumb `ink2` di atas track `ink3` redup (pola Material 3); tombol nonaktif bergaris tepi tanpa isi. Alasan: dulu terlihat seperti nonaktif / kolom isian.
 - **Layar kosong** (Rutin, Utang, Daftar bulanan) memakai `EmptyState` berikon dengan tombol utama; tombol bawah hanya muncul bila daftar berisi.
+
+## 2026-12-25 — Tampilan lebih berwarna, latar putih, Google Sans, tombol membulat (permintaan pemilik)
+- **Font:** Google Sans (`@expo-google-fonts/google-sans`) menggantikan Plus Jakarta Sans; paket lama dihapus. Bobot 800 diganti 700 karena tidak tersedia. Font widget ikut diganti di `app.config.ts`, tetapi baru berlaku setelah build native berikutnya.
+- **Latar terang:** `paper` dan `surface` putih (#FFFFFF). Lembar dibedakan dengan garis tipis; brand dibuat lebih hidup (#0B7A45, teks putih di atasnya tetap ≥ 4.5:1).
+- **Warna:** 8 rona kategori (`hues`, tanpa oranye dan ungu) dengan rona tetap per ikon (`hueOf`). Dipakai untuk ikon kategori di Tambah, buku kas, laporan (bar per kategori), dan semua ikon baris daftar (`HueIcon`). Panel "Aman dipakai" berlatar `brandTint`; kolom saldo dicelup warna pemiliknya (mengubah aturan "warna pemilik hanya di stempel"). Tab aktif berpil `brandTint`.
+- **Bentuk:** tombol, chip, segmented, tombol ikon membulat penuh; tombol keypad `radius.xl` berisi `sunken`; segmented aktif berwarna brand.
+- Mengubah arah "Buku Kas" di 04-DESIGN-SYSTEM §1 (kertas hangat, satu aksen). CLAUDE.md masih menyebut Plus Jakarta Sans dan kertas hangat; perlu diperbarui pemilik.

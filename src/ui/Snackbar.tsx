@@ -43,7 +43,7 @@ export function Snackbar({ item, onDone }: { item: SnackbarMessage; onDone: () =
             onPress={() => { item.onAction?.(); onDone(); }}
             style={{ minHeight: size.touch, minWidth: size.touch, alignItems: 'center', justifyContent: 'center', paddingHorizontal: space.x3 }}
           >
-            <Txt variant="label" style={{ color: colors.snackAction, fontFamily: 'PlusJakartaSans_700Bold' }}>{item.actionLabel}</Txt>
+            <Txt variant="label" style={{ color: colors.snackAction, fontFamily: 'GoogleSans_700Bold' }}>{item.actionLabel}</Txt>
           </PressScale>
         ) : null}
       </View>

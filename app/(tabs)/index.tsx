@@ -16,7 +16,7 @@ import { TxRow } from '@/features/ledger';
 import { SwipeRow } from '@/features/SwipeRow';
 import { useSyncState } from '@/features/useSyncState';
 import { useSnackbar } from '@/store/snackbar';
-import { icon as iconSize, radius, size, space, stroke, useTheme } from '@/theme';
+import { alpha, icon as iconSize, radius, size, space, stroke, useTheme, withAlpha } from '@/theme';
 import {
   Button, DayHeader, haptic, Icon, IconButton, LedgerRow, ListRow, Money, OwnerStamp, PressScale, ProgressBar, Screen,
   Paper, SectionTitle, Sheet, SyncStatus, Txt,
@@ -38,6 +38,7 @@ export default function Beranda() {
   const recordedToday = data.live.some((t) => t.status === 'final' && t.occurred_on === data.today && t.created_by === data.me?.id);
   const nihil = data.dayMarks.some((m) => m.day === data.today && m.member_id === data.me?.id);
 
+  const { colors } = useTheme();
   return (
     <Screen>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.x3, paddingLeft: space.x5, paddingRight: space.x2, minHeight: size.button }}>
@@ -50,7 +51,7 @@ export default function Beranda() {
         <IconButton icon="GearSix" accessibilityLabel={copy.home.settings} onPress={() => router.push('/setelan')} />
       </View>
 
-      <Paper style={{ marginTop: space.x2 }}>
+      <Paper style={{ marginTop: space.x2, backgroundColor: colors.brandTint, borderColor: colors.brandTint }}>
         <Sentence hidden={hidden} onDetail={() => setDetail(true)} />
         <Owners hidden={hidden} onPick={(id) => setOwnerSheet({ id })} />
       </Paper>
@@ -148,6 +149,8 @@ function Sentence({ hidden, onDetail }: { hidden: boolean; onDetail: () => void 
   );
 }
 
+const ownerToken = { suami: 'ownerSuami', istri: 'ownerIstri', bersama: 'ownerBersama' } as const;
+
 function Owners({ hidden, onPick }: { hidden: boolean; onPick: (id: string | null) => void }) {
   const data = useData();
   const balances = useOwnerBalances();
@@ -155,13 +158,15 @@ function Owners({ hidden, onPick }: { hidden: boolean; onPick: (id: string | nul
   // huruf besar: tiga kolom tidak muat, jadi tumpuk satu per baris
   const stacked = useWindowDimensions().fontScale > 1.15;
   return (
-    <View style={{ flexDirection: stacked ? 'column' : 'row', borderTopWidth: stroke.hair, borderTopColor: colors.line, backgroundColor: colors.sunken }}>
-      {balances.map(({ ownerId, balance }, i) => {
+    <View style={{ flexDirection: stacked ? 'column' : 'row', backgroundColor: colors.surface, gap: stroke.hair }}>
+      {balances.map(({ ownerId, balance }) => {
         const owner = ownerOf(data, ownerId);
+        // tiap kolom dicelup warna pemiliknya: saldo siapa langsung terbaca dari warnanya
+        const wash = withAlpha(colors[ownerToken[owner.key]], alpha.wash);
         return (
           <PressScale key={ownerId ?? 'bersama'} onPress={() => onPick(ownerId)} accessibilityRole="button" accessibilityLabel={`${owner.name}, ${hidden ? copy.a11y.hiddenAmount : format(balance)}`} style={stacked
-              ? { minHeight: size.touch, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: space.x5, paddingVertical: space.x2, borderTopWidth: i ? stroke.hair : 0, borderTopColor: colors.line }
-              : { flex: 1, minHeight: size.touch, gap: space.x1, paddingHorizontal: space.x2, paddingVertical: space.x3, borderLeftWidth: i ? stroke.hair : 0, borderLeftColor: colors.line }}>
+              ? { minHeight: size.touch, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: space.x5, paddingVertical: space.x2, backgroundColor: wash }
+              : { flex: 1, minHeight: size.touch, gap: space.x1, paddingHorizontal: space.x2, paddingVertical: space.x3, backgroundColor: wash }}>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.x1 }}>
               <OwnerStamp owner={owner.key} initial={owner.initial} />
               <Txt variant="caption" tone="ink2" numberOfLines={1}>{owner.name}</Txt>

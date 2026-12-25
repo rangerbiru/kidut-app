@@ -23,7 +23,7 @@ export function IconButton({ icon, accessibilityLabel, onPress, disabled, tone =
       accessibilityState={{ disabled: !!disabled }}
       pressedStyle={{ backgroundColor: colors.sunken }}
       focusStyle={{ borderWidth: stroke.focus, borderColor: colors.ink }}
-      style={{ width: size.touch, height: size.touch, borderRadius: radius.md, alignItems: 'center', justifyContent: 'center' }}
+      style={{ width: size.touch, height: size.touch, borderRadius: radius.full, alignItems: 'center', justifyContent: 'center' }}
     >
       <Icon name={icon} size={iconSize.md} color={disabled ? colors.ink3 : colors[tone]} weight={filled ? 'fill' : 'regular'} />
     </PressScale>

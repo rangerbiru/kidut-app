@@ -26,10 +26,10 @@ export function Segmented<T extends string>({ options, value, onChange, disabled
   const indicator = useAnimatedStyle(() => ({ transform: [{ translateX: x.value }] }));
 
   return (
-    <View style={{ backgroundColor: colors.sunken, borderRadius: radius.md, padding: space.x1 }}>
+    <View style={{ backgroundColor: colors.sunken, borderRadius: radius.full, padding: space.x1 }}>
       <View accessibilityRole="tablist" onLayout={(e) => setWidth(e.nativeEvent.layout.width)} style={{ flexDirection: 'row' }}>
         {width > 0 ? (
-          <Animated.View style={[{ position: 'absolute', top: 0, bottom: 0, left: 0, width: item, borderRadius: radius.sm, backgroundColor: colors.surface }, indicator]} />
+          <Animated.View style={[{ position: 'absolute', top: 0, bottom: 0, left: 0, width: item, borderRadius: radius.full, backgroundColor: colors.brand }, indicator]} />
         ) : null}
         {options.map((o) => (
           <Pressable
@@ -42,7 +42,7 @@ export function Segmented<T extends string>({ options, value, onChange, disabled
             hitSlop={{ top: space.x1, bottom: space.x1 }}
             style={{ flex: 1, minHeight: size.chip, alignItems: 'center', justifyContent: 'center', paddingHorizontal: space.x3 }}
           >
-            <Txt variant="label" tone={o.value === value ? 'ink' : 'ink2'} numberOfLines={1} maxFontSizeMultiplier={1.1}>{o.label}</Txt>
+            <Txt variant="label" tone={o.value === value ? 'onBrand' : 'ink2'} numberOfLines={1} maxFontSizeMultiplier={1.1}>{o.label}</Txt>
           </Pressable>
         ))}
       </View>

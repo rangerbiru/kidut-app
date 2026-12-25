@@ -14,16 +14,16 @@ export function KidutSummary({ data }: { data: WidgetSnapshot }) {
   return (
     <FlexWidget clickAction="OPEN_URI" clickActionData={{ uri: 'kidut://beranda' }} style={{ ...panelStyle(data.theme), padding: space.x3, justifyContent: 'space-between' }}>
       <FlexWidget style={{ width: 'match_parent', flexDirection: 'row', justifyContent: 'space-between' }}>
-        <TextWidget text={copy.home.safeToSpend} style={{ fontSize: 13, fontFamily: 'PlusJakartaSans_500Medium', color: c.ink2 }} />
-        <TextWidget text={data.cycleLabel} style={{ fontSize: 13, fontFamily: 'PlusJakartaSans_500Medium', color: c.ink2 }} />
+        <TextWidget text={copy.home.safeToSpend} style={{ fontSize: 13, fontFamily: 'GoogleSans_500Medium', color: c.ink2 }} />
+        <TextWidget text={data.cycleLabel} style={{ fontSize: 13, fontFamily: 'GoogleSans_500Medium', color: c.ink2 }} />
       </FlexWidget>
       <FlexWidget style={{ flexDirection: 'row', alignItems: 'flex-end', flexGap: space.x2 }}>
-        <TextWidget text={amount} style={{ fontSize: 24, fontFamily: 'PlusJakartaSans_800ExtraBold', color: c.ink }} />
-        <TextWidget text={copy.widget.perDay} style={{ fontSize: 14, fontFamily: 'PlusJakartaSans_500Medium', color: c.ink }} />
+        <TextWidget text={amount} style={{ fontSize: 24, fontFamily: 'GoogleSans_700Bold', color: c.ink }} />
+        <TextWidget text={copy.widget.perDay} style={{ fontSize: 14, fontFamily: 'GoogleSans_500Medium', color: c.ink }} />
       </FlexWidget>
       <TextWidget
         text={data.draftCount > 0 ? copy.widget.drafts(data.draftCount) : month}
-        style={{ fontSize: 13, fontFamily: 'PlusJakartaSans_500Medium', color: data.draftCount > 0 ? c.warn : c.ink2 }}
+        style={{ fontSize: 13, fontFamily: 'GoogleSans_500Medium', color: data.draftCount > 0 ? c.warn : c.ink2 }}
       />
       <FlexWidget style={{ width: 'match_parent', height: 44, flexDirection: 'row', flexGap: space.x2 }}>
         <QuickButton kind="keluar" scheme={data.theme} bordered />

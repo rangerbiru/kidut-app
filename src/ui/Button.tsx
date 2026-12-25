@@ -41,7 +41,7 @@ export function Button({ label, onPress, variant = 'primary', disabled, loading,
       pressedStyle={{ backgroundColor: colors[v.pressed] }}
       style={[
         {
-          minHeight: size.button, borderRadius: radius.md, paddingHorizontal: space.x5,
+          minHeight: size.button, borderRadius: radius.full, paddingHorizontal: space.x5,
           alignItems: 'center', justifyContent: 'center',
           // nonaktif: garis tepi tanpa isi, supaya tidak tampak seperti kolom isian
           backgroundColor: disabled ? 'transparent' : v.bg ? colors[v.bg] : 'transparent',

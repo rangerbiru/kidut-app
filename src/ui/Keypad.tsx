@@ -1,6 +1,6 @@
 import { View } from 'react-native';
 import { copy } from '@/copy/id';
-import { icon as iconSize, pressScale, radius, size, space, stroke, useTheme } from '@/theme';
+import { icon as iconSize, pressScale, radius, size, space, useTheme } from '@/theme';
 import { haptic } from './haptics';
 import { Icon } from './icons';
 import { PressScale } from './PressScale';
@@ -23,8 +23,8 @@ export interface KeypadProps {
 export function Keypad({ onDigits, onBackspace, onClear, onConfirm, confirmDisabled, confirmed, confirmLabel }: KeypadProps) {
   const { colors } = useTheme();
   const key = {
-    height: size.key, borderRadius: radius.md, alignItems: 'center', justifyContent: 'center',
-    backgroundColor: colors.surface, borderWidth: stroke.hair, borderColor: colors.line,
+    height: size.key, borderRadius: radius.xl, alignItems: 'center', justifyContent: 'center',
+    backgroundColor: colors.sunken,
   } as const;
   const press = (fn: () => void) => () => { haptic.select(); fn(); };
 
@@ -40,7 +40,7 @@ export function Keypad({ onDigits, onBackspace, onClear, onConfirm, confirmDisab
                 onPress={press(() => onDigits(d))}
                 accessibilityRole="keyboardkey"
                 accessibilityLabel={d}
-                pressedStyle={{ backgroundColor: colors.sunken }}
+                pressedStyle={{ backgroundColor: colors.brandTint }}
                 style={[key, { flex: 1 }]}
               >
                 <Txt variant="title" tabular>{d}</Txt>
@@ -57,7 +57,7 @@ export function Keypad({ onDigits, onBackspace, onClear, onConfirm, confirmDisab
           accessibilityRole="keyboardkey"
           accessibilityLabel={copy.a11y.backspace}
           accessibilityHint={copy.a11y.backspaceHint}
-          pressedStyle={{ backgroundColor: colors.sunken }}
+          pressedStyle={{ backgroundColor: colors.brandTint }}
           style={key}
         >
           <Icon name="Backspace" size={iconSize.md} color={colors.ink} />
@@ -68,7 +68,7 @@ export function Keypad({ onDigits, onBackspace, onClear, onConfirm, confirmDisab
           accessibilityRole="button"
           accessibilityLabel={confirmLabel ?? copy.common.save}
           accessibilityState={{ disabled: !!confirmDisabled }}
-          style={{ flex: 1, borderRadius: radius.md, alignItems: 'center', justifyContent: 'center', backgroundColor: confirmDisabled ? colors.sunken : colors.brand }}
+          style={{ flex: 1, borderRadius: radius.xl, alignItems: 'center', justifyContent: 'center', backgroundColor: confirmDisabled ? colors.sunken : colors.brand }}
         >
           <Icon
             name={confirmed ? 'CheckFat' : 'Check'}

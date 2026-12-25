@@ -18,6 +18,8 @@ Kidut terinspirasi buku kas rumah tangga: kertas hangat, tinta hijau tua, garis 
 
 ## 2. Warna
 
+> **Pembaruan 2026-12-25:** latar terang kini putih biasa dan aplikasi lebih berwarna (rona kategori, bulatan ikon, kolom pemilik dicelup warnanya, kontrol membulat penuh). Nilai resmi ada di `src/theme/colors.ts`; tabel di bawah adalah palet awal.
+
 Semua warna lewat token. **Tidak ada hex di komponen.** Kontras sudah dicek (rasio terhadap `paper` / `surface`).
 
 ### 2.1 Terang
@@ -85,7 +87,7 @@ Tema mengikuti sistem (`useColorScheme`), bisa dipaksa di Setelan.
 
 ## 3. Huruf
 
-Satu keluarga: **Plus Jakarta Sans** (karya Tokotype, Jakarta). Bobot yang dimuat: 400, 500, 700, 800.
+Satu keluarga: **Google Sans** (sejak 2026-12-25, permintaan pemilik; sebelumnya Plus Jakarta Sans). Bobot yang dimuat: 400, 500, 700. Keluarga ini tidak punya 800, jadi token bobot 800 di bawah memakai 700.
 
 | Token | Ukuran / tinggi baris (sp) | Bobot | Pakai untuk |
 |---|---|---|---|

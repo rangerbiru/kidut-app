@@ -1,7 +1,4 @@
-import { PlusJakartaSans_400Regular } from '@expo-google-fonts/plus-jakarta-sans/400Regular';
-import { PlusJakartaSans_500Medium } from '@expo-google-fonts/plus-jakarta-sans/500Medium';
-import { PlusJakartaSans_700Bold } from '@expo-google-fonts/plus-jakarta-sans/700Bold';
-import { PlusJakartaSans_800ExtraBold } from '@expo-google-fonts/plus-jakarta-sans/800ExtraBold';
+import { GoogleSans_400Regular, GoogleSans_500Medium, GoogleSans_700Bold } from '@expo-google-fonts/google-sans';
 import { PowerSyncContext } from '@powersync/react-native';
 import { useFonts } from 'expo-font';
 import * as Notifications from 'expo-notifications';
@@ -38,7 +35,7 @@ const appRoutes = [
 
 export default function RootLayout() {
   const [fontsLoaded] = useFonts({
-    PlusJakartaSans_400Regular, PlusJakartaSans_500Medium, PlusJakartaSans_700Bold, PlusJakartaSans_800ExtraBold,
+    GoogleSans_400Regular, GoogleSans_500Medium, GoogleSans_700Bold,
   });
   const [ready, setReady] = useState(false);
 

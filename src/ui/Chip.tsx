@@ -30,7 +30,7 @@ export function Chip({ label, onPress, selected, disabled, icon, leading, caret,
       accessibilityState={{ selected: !!selected, disabled: !!disabled }}
       focusStyle={{ borderWidth: stroke.focus, borderColor: colors.ink }}
       style={{
-        minHeight: size.chip, borderRadius: radius.sm, paddingHorizontal: space.x3,
+        minHeight: size.chip, borderRadius: radius.full, paddingHorizontal: space.x3,
         flexDirection: 'row', alignItems: 'center', gap: space.x2,
         backgroundColor: selected ? colors.brandTint : colors.sunken,
       }}

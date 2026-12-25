@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import { Pressable, Switch, View } from 'react-native';
 import { alpha, icon as iconSize, size, space, stroke, useTheme, withAlpha } from '@/theme';
 import { haptic } from './haptics';
+import { HueIcon } from './HueIcon';
 import { Icon } from './icons';
 import { Txt } from './Txt';
 
@@ -34,7 +35,7 @@ export function ListRow({ title, subtitle, icon, leading, right, chevron, onPres
       }}
     >
       {leading}
-      {icon ? <Icon name={icon} size={iconSize.md} color={colors.ink2} /> : null}
+      {icon ? <HueIcon icon={icon} /> : null}
       <View style={{ flex: 1 }}>
         <Txt>{title}</Txt>
         {subtitle ? <Txt variant="caption" tone="ink3">{subtitle}</Txt> : null}

@@ -13,10 +13,11 @@ import { errorText } from '@/features/authError';
 import { CyclePicker } from '@/features/CyclePicker';
 import { exportCsv, exportPdf } from '@/services/export';
 import { useSnackbar } from '@/store/snackbar';
-import { duration, easeOut, radius, size, space, stroke, useTheme } from '@/theme';
-import { Button, EmptyState, Money, OwnerStamp, Paper, PressScale, Screen, SectionTitle, Txt } from '@/ui';
+import { duration, easeOut, hueOf, hues, icon as iconSize, radius, size, space, stroke, useTheme } from '@/theme';
+import { Button, EmptyState, HueIcon, Money, OwnerStamp, Paper, PressScale, Screen, SectionTitle, Txt } from '@/ui';
 
 export default function Laporan() {
+  const { scheme } = useTheme();
   const data = useData();
   const [cycle, setCycle] = useState(data.cycle);
   const hidden = data.kv.hideAmounts === '1';
@@ -59,11 +60,12 @@ export default function Laporan() {
             const over = budget !== undefined && c.amount > budget;
             return (
               <View key={c.category_id} style={{ paddingHorizontal: space.x5, paddingVertical: space.x3, gap: space.x2 }}>
-                <View style={{ flexDirection: 'row', gap: space.x3 }}>
+                <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.x3 }}>
+                  <HueIcon icon={category?.icon ?? 'Question'} box={size.chip / 1.5} glyph={iconSize.status} />
                   <Txt style={{ flex: 1 }}>{category?.name ?? copy.common.noCategory}</Txt>
                   <Money amount={c.amount} hidden={hidden} />
                 </View>
-                <Bar ratio={c.amount / top} marker={budget ? budget / top : undefined} tone={over ? 'danger' : 'brand'} />
+                <Bar ratio={c.amount / top} marker={budget ? budget / top : undefined} tone={over ? 'danger' : 'brand'} color={over ? undefined : hues[scheme][hueOf(category?.icon ?? 'Question')].fg} />
                 {budget ? <Txt variant="caption" tone={over ? 'danger' : 'ink3'}>{`${copy.report.budget(money(budget))}${over ? ` · ${copy.report.overBudget}` : ''}`}</Txt> : null}
               </View>
             );
@@ -118,7 +120,7 @@ export default function Laporan() {
 }
 
 /** Bar tumbuh sekali saat datanya diganti (06-MOTION); tanpa pustaka grafik. */
-function Bar({ ratio, marker, tone }: { ratio: number; marker?: number; tone: 'ink2' | 'ink3' | 'brand' | 'danger' }) {
+function Bar({ ratio, marker, tone, color }: { ratio: number; marker?: number; tone: 'ink2' | 'ink3' | 'brand' | 'danger'; color?: string }) {
   const { colors } = useTheme();
   const reduced = useReducedMotion();
   const w = useSharedValue(reduced ? ratio : 0);
@@ -126,7 +128,7 @@ function Bar({ ratio, marker, tone }: { ratio: number; marker?: number; tone: 'i
   const style = useAnimatedStyle(() => ({ width: `${w.value * 100}%` }));
   return (
     <View style={{ height: size.barThin, justifyContent: 'center', borderRadius: radius.full, backgroundColor: colors.sunken }}>
-      <Animated.View style={[{ height: size.barThin, borderRadius: radius.full, backgroundColor: colors[tone] }, style]} />
+      <Animated.View style={[{ height: size.barThin, borderRadius: radius.full, backgroundColor: color ?? colors[tone] }, style]} />
       {marker !== undefined ? <View style={{ position: 'absolute', left: `${Math.min(1, marker) * 100}%`, width: stroke.hair * 2, height: size.barThin * 2, backgroundColor: colors.ink }} /> : null}
     </View>
   );

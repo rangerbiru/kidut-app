@@ -27,9 +27,8 @@ const config: ExpoConfig = {
       'react-native-android-widget',
       {
         fonts: [
-          './node_modules/@expo-google-fonts/plus-jakarta-sans/500Medium/PlusJakartaSans_500Medium.ttf',
-          './node_modules/@expo-google-fonts/plus-jakarta-sans/700Bold/PlusJakartaSans_700Bold.ttf',
-          './node_modules/@expo-google-fonts/plus-jakarta-sans/800ExtraBold/PlusJakartaSans_800ExtraBold.ttf',
+          './node_modules/@expo-google-fonts/google-sans/500Medium/GoogleSans_500Medium.ttf',
+          './node_modules/@expo-google-fonts/google-sans/700Bold/GoogleSans_700Bold.ttf',
         ],
         widgets: [
           {

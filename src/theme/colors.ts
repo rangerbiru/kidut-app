@@ -10,11 +10,12 @@ export type Scheme = 'light' | 'dark';
 
 export const palettes: Record<Scheme, Palette> = {
   light: {
-    paper: '#F5F2EA', surface: '#FFFDF8', sunken: '#ECE8DD', line: '#E2DDD0',
-    ink: '#18261E', ink2: '#4D5C52', ink3: '#5C6860',
-    brand: '#12633F', brandPressed: '#0D4F31', brandTint: '#E2EEE6', onBrand: '#FFFFFF',
-    lime: '#C6F36E', warn: '#A54A0B', warnTint: '#F8E6D6', danger: '#A8231B', dangerTint: '#F6DEDB',
-    ownerSuami: '#2B5683', ownerIstri: '#8E3560', ownerBersama: '#7A5C0E',
+    // latar putih biasa (permintaan pemilik 2026-12-25); lembar dibedakan dengan garis + bidang hijau muda
+    paper: '#FFFFFF', surface: '#FFFFFF', sunken: '#F1F5F3', line: '#E2E8E4',
+    ink: '#0F1F17', ink2: '#45554C', ink3: '#5A6861',
+    brand: '#0B7A45', brandPressed: '#08623A', brandTint: '#E0F4E8', onBrand: '#FFFFFF',
+    lime: '#C6F36E', warn: '#B34E06', warnTint: '#FDEBDC', danger: '#C02A1F', dangerTint: '#FCE4E1',
+    ownerSuami: '#1D5FD0', ownerIstri: '#C2306E', ownerBersama: '#9A6700',
     snackAction: '#C6F36E',
   },
   dark: {
@@ -29,7 +30,48 @@ export const palettes: Record<Scheme, Palette> = {
 };
 
 /** Opasitas turunan yang disebut dokumen (stempel §7, redup lembar 06-MOTION §3.6, ripple §3.1). */
-export const alpha = { stamp: 0.14, scrim: 0.4, shadow: 0.12, ripple: 0.08 } as const;
+export const alpha = { wash: 0.09, stamp: 0.14, scrim: 0.4, shadow: 0.12, ripple: 0.08 } as const;
+
+/**
+ * Warna kategori & ikon daftar: 8 rona, tanpa oranye (khusus peringatan) dan tanpa ungu.
+ * `fg` untuk ikon (kontras >= 3:1 di atas `tint`), `tint` untuk bulatan di belakangnya.
+ */
+export type Hue = 'emerald' | 'blue' | 'teal' | 'pink' | 'amber' | 'sky' | 'olive' | 'brown';
+export const HUES: readonly Hue[] = ['emerald', 'blue', 'teal', 'pink', 'amber', 'sky', 'olive', 'brown'];
+export const hues: Record<Scheme, Record<Hue, { fg: string; tint: string }>> = {
+  light: {
+    emerald: { fg: '#0F7A4A', tint: '#DCF3E6' }, blue: { fg: '#1D5FD0', tint: '#DEE9FC' },
+    teal: { fg: '#0B7C80', tint: '#D7F1F1' }, pink: { fg: '#C2306E', tint: '#FBE1EC' },
+    amber: { fg: '#946300', tint: '#FBEFCF' }, sky: { fg: '#0A6FA8', tint: '#DAEEF9' },
+    olive: { fg: '#55730F', tint: '#EBF3D6' }, brown: { fg: '#8A5A2B', tint: '#F3E7DA' },
+  },
+  dark: {
+    emerald: { fg: '#6FD3A0', tint: '#17352A' }, blue: { fg: '#8DB4F5', tint: '#1B2A45' },
+    teal: { fg: '#6CCFD2', tint: '#15363A' }, pink: { fg: '#F08DB6', tint: '#3D1C2B' },
+    amber: { fg: '#E9C15B', tint: '#3A2F14' }, sky: { fg: '#79C3EC', tint: '#142F40' },
+    olive: { fg: '#B5D46A', tint: '#2A3415' }, brown: { fg: '#D6AA7C', tint: '#3A2A1C' },
+  },
+};
+
+/** Rona tetap untuk ikon bawaan (kategori, dompet, setelan); ikon lain dapat rona dari namanya. */
+const ICON_HUE: Record<string, Hue> = {
+  ForkKnife: 'amber', Coffee: 'brown', Hamburger: 'amber', BowlFood: 'amber', CookingPot: 'amber', Cake: 'pink',
+  Basket: 'emerald', ShoppingCart: 'emerald', Storefront: 'emerald', Package: 'brown',
+  Motorcycle: 'blue', Car: 'blue', Bus: 'blue', Airplane: 'sky', GasPump: 'brown',
+  Receipt: 'teal', WifiHigh: 'sky', Lightning: 'amber', Drop: 'sky', Television: 'teal',
+  House: 'olive', Wrench: 'brown', Toolbox: 'brown', FirstAidKit: 'pink', Pill: 'pink',
+  GraduationCap: 'blue', BookOpen: 'blue', Baby: 'pink', PawPrint: 'brown', Scissors: 'pink', Barbell: 'teal', Mosque: 'emerald',
+  Popcorn: 'pink', TShirt: 'sky', HandHeart: 'emerald', Gift: 'pink', DotsThreeCircle: 'brown', Question: 'brown',
+  Briefcase: 'emerald', ChalkboardTeacher: 'teal', Confetti: 'amber', PiggyBank: 'pink',
+  Money: 'emerald', DeviceMobile: 'blue', Bank: 'teal', Wallet: 'emerald',
+};
+export function hueOf(icon: string): Hue {
+  const fixed = ICON_HUE[icon];
+  if (fixed) return fixed;
+  let h = 0;
+  for (let i = 0; i < icon.length; i++) h = (h * 31 + icon.charCodeAt(i)) >>> 0;
+  return HUES[h % HUES.length]!;
+}
 
 export function withAlpha(hex: string, a: number): string {
   const n = Math.round(a * 255).toString(16).padStart(2, '0');

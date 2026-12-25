@@ -5,6 +5,7 @@ export * from './Chip';
 export * from './DayHeader';
 export * from './EmptyState';
 export * from './haptics';
+export * from './HueIcon';
 export * from './icons';
 export * from './IconButton';
 export * from './Keypad';
