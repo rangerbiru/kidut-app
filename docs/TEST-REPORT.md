@@ -27,3 +27,10 @@ Dicek lewat screenshot (`shots/`, tidak di-commit), tema gelap saja:
 - Di HP: Beranda (banner, pita hari, kartu Bersama + Arrafi/Wulan) dan Tambah (pintasan kalimat, kolom "Untuk apa?", keyboard teks) di tema terang dan gelap, font 130%. Bukti: `shots/h1/`, `shots/f15/`.
 - Diperbaiki: teks kolom catatan terpotong di font 130%.
 - Reduced motion: dicek di kode (semua gerak lewat `useReducedMotion`), belum diuji di HP. TalkBack belum diuji.
+
+## Putaran 2026-12-25 (2): sinkron, aksesibilitas, kurangi animasi
+- Sinkron: daftar → buat rumah tangga → catat transaksi → muncul di Supabase `transactions` (dicek pemilik). PowerSync lewat WebSocket, tanpa galat di log.
+- Kunci: publishable key baru → REST `200`, aplikasi tersambung; setelah kunci JWT lama dimatikan tetap `200` dan tanpa galat.
+- Label pembaca layar (pohon aksesibilitas `uiautomator`): Beranda 12, Tambah 12, Laporan 15, Belanja 8, Tabungan 8, Setelan 10, Transaksi 7 tombol; **semua berlabel**. Target sentuh ≥44 dp; filter Transaksi terlihat 38 dp tapi `hitSlop` Chip melebarkan area sentuh ke 44 dp.
+- Kurangi animasi (skala animasi Android 0): Beranda, Tambah, Laporan, Tabungan tampil utuh, tidak ada konten yang tertahan tersembunyi.
+- Belum: TalkBack dengan suara (urutan baca), uji dua HP, parser per bank dengan contoh asli.
