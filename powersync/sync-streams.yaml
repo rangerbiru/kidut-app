@@ -1,0 +1,28 @@
+# PowerSync Sync Streams untuk Kidut (dashboard: instance → Sync Streams → Validate → Deploy)
+# Isi aturannya sama dengan sync-rules.yaml (format lama): setiap anggota hanya menerima
+# data rumah tangganya sendiri. auth.user_id() = auth.uid() dari JWT Supabase.
+# Data soft-delete (deleted_at tidak null) tetap disinkronkan supaya HP pasangan tahu
+# baris itu dihapus; aplikasi menyaringnya di query.
+# auto_subscribe: aplikasi menerima stream ini tanpa perlu berlangganan dari kode.
+
+config:
+  edition: 3
+
+streams:
+  household:
+    auto_subscribe: true
+    queries:
+      - SELECT * FROM households WHERE id IN (SELECT household_id FROM members WHERE user_id = auth.user_id())
+      - SELECT * FROM members WHERE household_id IN (SELECT household_id FROM members WHERE user_id = auth.user_id())
+      - SELECT * FROM wallets WHERE household_id IN (SELECT household_id FROM members WHERE user_id = auth.user_id())
+      - SELECT * FROM categories WHERE household_id IN (SELECT household_id FROM members WHERE user_id = auth.user_id())
+      - SELECT * FROM savings_goals WHERE household_id IN (SELECT household_id FROM members WHERE user_id = auth.user_id())
+      - SELECT * FROM debts WHERE household_id IN (SELECT household_id FROM members WHERE user_id = auth.user_id())
+      - SELECT * FROM recurring_rules WHERE household_id IN (SELECT household_id FROM members WHERE user_id = auth.user_id())
+      - SELECT * FROM shopping_templates WHERE household_id IN (SELECT household_id FROM members WHERE user_id = auth.user_id())
+      - SELECT * FROM transactions WHERE household_id IN (SELECT household_id FROM members WHERE user_id = auth.user_id())
+      - SELECT * FROM shopping_items WHERE household_id IN (SELECT household_id FROM members WHERE user_id = auth.user_id())
+      - SELECT * FROM budgets WHERE household_id IN (SELECT household_id FROM members WHERE user_id = auth.user_id())
+      - SELECT * FROM category_hints WHERE household_id IN (SELECT household_id FROM members WHERE user_id = auth.user_id())
+      - SELECT * FROM favorites WHERE household_id IN (SELECT household_id FROM members WHERE user_id = auth.user_id())
+      - SELECT * FROM day_marks WHERE household_id IN (SELECT household_id FROM members WHERE user_id = auth.user_id())

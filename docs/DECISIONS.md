@@ -63,3 +63,6 @@
   - Catatan (untuk apa uangnya) kini kolom isian langsung "Untuk apa? Misalnya makan siang" di atas keypad, tanpa lembar terpisah.
   - Ketik kalimat menjadi pintasan "Isi otomatis dari kalimat" di atas nominal, dengan contoh. Lembarnya menjelaskan bahwa kalimat mengisi nominal, kategori, dan dompet.
 - Saat mengetik catatan, keypad angka disembunyikan dan layar menghindari keyboard (`KeyboardAvoidingView`). Di Android 15 tepi-ke-tepi, `adjustResize` saja tidak cukup.
+
+## 2026-12-25 — Sync Streams menggantikan Sync Rules
+- Dashboard PowerSync kini memakai Sync Streams (Sync Rules dihentikan bertahap; instance baru hanya Sync Streams mulai 15 Mar 2027). Ditambahkan `powersync/sync-streams.yaml` (`config: edition: 3`, satu stream `household` dengan `auto_subscribe: true`) berisi aturan yang sama dengan `sync-rules.yaml`. SDK `@powersync/react-native` 2.4.4 menerima stream auto-subscribe tanpa perubahan kode (`includeDefaultStreams` bawaan `true`).

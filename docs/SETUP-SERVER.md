@@ -32,7 +32,7 @@ Belum dijalankan: menunggu akun kamu. Nama menu di dashboard bisa sedikit berbed
    - Host, port 5432, database `postgres`, user `powersync_role`, kata sandi dari langkah A5, SSL `verify-full`.
    - **Test connection** → **Save**.
 3. **Client auth**: aktifkan **Use Supabase Auth**, lalu simpan.
-4. **Sync rules**: tempel isi `powersync/sync-rules.yaml` → **Validate** → **Deploy**.
+4. **Sync Streams** (dulu bernama *Sync rules*): tempel isi `powersync/sync-streams.yaml` → **Validate** → **Deploy**. `sync-rules.yaml` adalah format lama dengan aturan yang sama, hanya untuk instance yang masih memakai Sync Rules.
 5. Salin **Instance URL**.
 
 ## C. Aplikasi
