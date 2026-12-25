@@ -11,7 +11,7 @@ import { AmountSheet } from './AmountSheet';
 import { errorText } from './authError';
 import { Calendar } from './pickers';
 
-const icons: IconName[] = ['PiggyBank', ...CATEGORY_ICON_CHOICES.slice(0, 11)];
+const icons: IconName[] = ['Vault', ...CATEGORY_ICON_CHOICES.slice(0, 11)];
 
 export function GoalSheet({ visible, goal, onClose }: { visible: boolean; goal?: Goal; onClose: () => void }) {
   return visible ? <Body goal={goal} onClose={onClose} /> : null;
@@ -22,7 +22,7 @@ function Body({ goal, onClose }: { goal?: Goal; onClose: () => void }) {
   const [name, setName] = useState(goal?.name ?? '');
   const [amount, setAmount] = useState(goal?.target_amount ?? 0);
   const [date, setDate] = useState(goal?.target_date ?? addMonths(data.today, 6));
-  const [icon, setIcon] = useState(goal?.icon ?? 'PiggyBank');
+  const [icon, setIcon] = useState(goal?.icon ?? 'Vault');
   const [owner, setOwner] = useState<string | null>(null);
   const [pick, setPick] = useState<'amount' | 'date' | null>(null);
   const [error, setError] = useState<string | null>(null);

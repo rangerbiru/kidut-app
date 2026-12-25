@@ -131,7 +131,7 @@ function Gallery() {
         activeKey={tab}
         onSelect={setTab}
         onAdd={() => {}}
-        items={[{ key: 'home', label: 'Beranda', icon: 'House' }, { key: 'report', label: 'Laporan', icon: 'ChartBar' }, { key: 'shopping', label: 'Belanja', icon: 'ListChecks' }, { key: 'savings', label: 'Tabungan', icon: 'PiggyBank' }]}
+        items={[{ key: 'home', label: 'Beranda', icon: 'House' }, { key: 'report', label: 'Laporan', icon: 'ChartBar' }, { key: 'shopping', label: 'Belanja', icon: 'ListChecks' }, { key: 'savings', label: 'Tabungan', icon: 'Vault' }]}
       />
     </Screen>
   );

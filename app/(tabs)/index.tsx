@@ -1,9 +1,10 @@
 import { router } from 'expo-router';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { useWindowDimensions, View } from 'react-native';
 import { copy } from '@/copy/id';
 import { budgetPercent, budgetStatus } from '@/domain/budget';
 import { isLiveWallet } from '@/domain/balance';
+import { cycleProgress } from '@/domain/cycle';
 import { addDays, dayLabel, shortDate } from '@/domain/dates';
 import { format } from '@/domain/money';
 import { useData } from '@/data/queries/DataProvider';
@@ -16,7 +17,7 @@ import { TxRow } from '@/features/ledger';
 import { SwipeRow } from '@/features/SwipeRow';
 import { useSyncState } from '@/features/useSyncState';
 import { useSnackbar } from '@/store/snackbar';
-import { alpha, icon as iconSize, radius, size, space, stroke, useTheme, withAlpha } from '@/theme';
+import { alpha, floating, icon as iconSize, radius, size, space, stroke, useTheme, withAlpha } from '@/theme';
 import { BannerArt, Button, DayHeader, haptic, Icon, IconButton, LedgerRow, ListRow, Money, OwnerStamp, Paper, PressScale, ProgressBar, Screen, SectionTitle, SettingsButton, Sheet, SyncStatus, Txt } from '@/ui';
 
 export default function Beranda() {
@@ -34,23 +35,25 @@ export default function Beranda() {
   const groups = groupByDay(recent);
   const recordedToday = data.live.some((t) => t.status === 'final' && t.occurred_on === data.today && t.created_by === data.me?.id);
   const nihil = data.dayMarks.some((m) => m.day === data.today && m.member_id === data.me?.id);
+  const { colors } = useTheme();
 
   return (
     <Screen>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.x3, paddingLeft: space.x5, paddingRight: space.x2, minHeight: size.button }}>
         {data.me ? <OwnerStamp owner={data.me.role} initial={data.me.display_name.slice(0, 1).toUpperCase()} /> : null}
         <View style={{ flex: 1 }}>
-          <Txt variant="label" numberOfLines={1}>{data.cycle.label}</Txt>
-          {sync.kind === 'synced' ? null : <SyncStatus state={sync} compact />}
+          <Txt variant="label" numberOfLines={1}>{data.me ? copy.home.hello(data.me.display_name) : data.cycle.label}</Txt>
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', columnGap: space.x2 }}>
+            {data.me ? <Txt variant="caption" tone="ink2" numberOfLines={1}>{data.cycle.label}</Txt> : null}
+            {sync.kind === 'synced' ? null : <SyncStatus state={sync} compact />}
+          </View>
         </View>
         <IconButton icon={hidden ? 'EyeSlash' : 'Eye'} accessibilityLabel={hidden ? copy.home.show : copy.home.hide} onPress={() => setKv('hideAmounts', hidden ? '0' : '1')} />
         <SettingsButton />
       </View>
 
-      <Paper style={{ marginTop: space.x2 }}>
-        <Sentence hidden={hidden} onDetail={() => setDetail(true)} />
-        <Owners hidden={hidden} onPick={(id) => setOwnerSheet({ id })} />
-      </Paper>
+      <Sentence hidden={hidden} onDetail={() => setDetail(true)} />
+      <Owners hidden={hidden} onPick={(id) => setOwnerSheet({ id })} />
 
       {drafts.length ? <Drafts drafts={drafts} hidden={hidden} /> : null}
       <NearLimit hidden={hidden} />
@@ -58,7 +61,12 @@ export default function Beranda() {
       <Paper style={{ marginTop: space.x4 }}>
         {!recordedToday ? (
           <View style={{ padding: space.x5, gap: space.x3, alignItems: 'flex-start' }}>
-            <Txt tone="ink2">{nihil ? copy.home.nihilDone : copy.home.empty}</Txt>
+            <View style={{ flexDirection: 'row', gap: space.x3, alignItems: 'flex-start' }}>
+              <View style={{ width: size.rowIconBox, height: size.rowIconBox, borderRadius: radius.full, backgroundColor: colors.brandTint, alignItems: 'center', justifyContent: 'center' }}>
+                <Icon name={nihil ? 'CheckCircle' : 'NotePencil'} size={iconSize.row} color={colors.brand} />
+              </View>
+              <Txt tone="ink2" style={{ flex: 1 }}>{nihil ? copy.home.nihilDone : copy.home.empty}</Txt>
+            </View>
             {nihil
               ? <Button variant="ghost" label={copy.home.unmarkNihil} onPress={() => { haptic.select(); unmarkNihil(data.me!.id); }} style={{ alignSelf: 'flex-start', paddingHorizontal: 0 }} />
               : <Button variant="secondary" label={copy.home.markNihil} onPress={() => { haptic.success(); markNihil(data.me!.household_id, data.me!.id); }} />}
@@ -71,7 +79,7 @@ export default function Beranda() {
           </View>
         ))}
       </Paper>
-      <Button variant="ghost" label={copy.home.seeAll} onPress={() => router.push('/transaksi')} style={{ alignSelf: 'center', marginTop: space.x2 }} />
+      <Button variant="ghost" label={copy.home.seeAll} onPress={() => router.push('/transaksi')} style={{ alignSelf: 'flex-start', marginTop: space.x2, marginLeft: space.x2 }} />
 
       <Breakdown visible={detail} hidden={hidden} onClose={() => setDetail(false)} />
       <OwnerWallets owner={ownerSheet} hidden={hidden} onClose={() => setOwnerSheet(null)} />
@@ -122,11 +130,14 @@ function Drafts({ drafts, hidden }: { drafts: Tx[]; hidden: boolean }) {
 
 function Sentence({ hidden, onDetail }: { hidden: boolean; onDetail: () => void }) {
   const s = useSpendable();
+  const data = useData();
   const { colors } = useTheme();
+  const progress = cycleProgress(data.today, data.startDay);
   // banner hijau brand (sama dengan tombol + di navbar); teks sekunder = onBrand sedikit redup, bukan abu
   const soft = { color: withAlpha(colors.onBrand, alpha.onColor) };
   return (
-    <View style={{ backgroundColor: colors.brand, overflow: 'hidden', paddingHorizontal: space.x5, paddingTop: space.x5, paddingBottom: space.x2 }}>
+    // ruang bawah ekstra: kartu saldo pemilik menumpang di tepi bawah banner
+    <View style={{ marginHorizontal: space.x4, marginTop: space.x2, borderRadius: radius.xl, backgroundColor: colors.brand, overflow: 'hidden', paddingHorizontal: space.x5, paddingTop: space.x5, paddingBottom: space.x10 + space.x4 }}>
       <BannerArt />
       {s.perHari > 0 ? (
         <>
@@ -138,17 +149,42 @@ function Sentence({ hidden, onDetail }: { hidden: boolean; onDetail: () => void 
         </>
       ) : (
         <View style={{ gap: space.x1 }}>
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.x2 }}>
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', columnGap: space.x2 }}>
             <Icon name="WarningCircle" size={iconSize.row} color={colors.lime} />
             <Txt variant="heading" tone="onBrand">{copy.home.spent}</Txt>
           </View>
           <Txt tone="onBrand" style={soft}>{copy.home.spentHint}</Txt>
         </View>
       )}
+      <DayStrip day={progress.day} length={progress.length} />
       <PressScale onPress={onDetail} accessibilityRole="button" accessibilityHint={copy.home.detailTitle} style={{ flexDirection: 'row', alignItems: 'center', gap: space.x2, minHeight: size.touch, alignSelf: 'flex-start' }}>
         <Txt tone="onBrand" style={[soft, { flexShrink: 1 }]}>{s.perHari > 0 ? copy.home.daysToCycle(s.daysLeft) : copy.home.seeDetail}</Txt>
         <Icon name="Info" size={iconSize.row} color={colors.onBrand} />
       </PressScale>
+    </View>
+  );
+}
+
+/**
+ * Pita hari siklus: satu ruas per hari, hari yang lewat terang, hari ini ruas panjang berwarna lime.
+ * Menjawab "masih berapa lama" sekilas; angkanya tetap dibacakan oleh teks di bawahnya.
+ */
+function DayStrip({ day, length }: { day: number; length: number }) {
+  const { colors } = useTheme();
+  return (
+    <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={{ flexDirection: 'row', gap: stroke.focus, marginTop: space.x4, maxWidth: '72%' }}>
+      {Array.from({ length }, (_, i) => (
+        <View
+          key={i}
+          style={{
+            // hari ini lebih panjang: terbaca dari bentuk, bukan dari warna saja
+            flex: i + 1 === day ? 4 : 1,
+            height: size.progress,
+            borderRadius: radius.full,
+            backgroundColor: i + 1 === day ? colors.lime : withAlpha(colors.onBrand, i + 1 < day ? alpha.onColor : alpha.art + alpha.wash),
+          }}
+        />
+      ))}
     </View>
   );
 }
@@ -159,23 +195,33 @@ function Owners({ hidden, onPick }: { hidden: boolean; onPick: (id: string | nul
   const data = useData();
   const balances = useOwnerBalances();
   const { colors } = useTheme();
-  // huruf besar: tiga kolom tidak muat, jadi tumpuk satu per baris
-  const stacked = useWindowDimensions().fontScale > 1.15;
+  // tiga kolom tidak muat (huruf besar, layar sempit, atau saldo puluhan juta): tumpuk satu per baris.
+  // Lebar nominal diukur, bukan ditebak; kunci ulang saat saldo berubah.
+  const key = balances.map((b) => b.balance).join(',');
+  const [tooWide, setTooWide] = useState<string | null>(null);
+  const widths = useRef<Record<number, { col?: number; amount?: number }>>({});
+  const check = (i: number, part: 'col' | 'amount', w: number) => {
+    const m = (widths.current[i] = { ...widths.current[i], [part]: w });
+    if (m.col !== undefined && m.amount !== undefined && m.amount > m.col - space.x3 * 2) setTooWide(key);
+  };
+  const stacked = useWindowDimensions().fontScale > 1.15 || tooWide === key;
   return (
-    <View style={{ flexDirection: stacked ? 'column' : 'row', backgroundColor: colors.surface, gap: stroke.hair }}>
-      {balances.map(({ ownerId, balance }) => {
+    // kartu putih menumpang di tepi bawah banner: saldo tiap pemilik jadi bagian dari jawaban "uang kita berapa"
+    <View style={[{ marginHorizontal: space.x5, marginTop: -space.x10, flexDirection: stacked ? 'column' : 'row', backgroundColor: colors.surface, borderRadius: radius.lg, borderWidth: stroke.hair, borderColor: colors.line }, floating()]}>
+      {balances.map(({ ownerId, balance }, i) => {
         const owner = ownerOf(data, ownerId);
-        // tiap kolom dicelup warna pemiliknya: saldo siapa langsung terbaca dari warnanya
-        const wash = withAlpha(colors[ownerToken[owner.key]], alpha.wash);
+        const divider = i === 0 ? null : stacked ? { borderTopWidth: stroke.hair, borderTopColor: colors.line } : { borderLeftWidth: stroke.hair, borderLeftColor: colors.line };
         return (
-          <PressScale key={ownerId ?? 'bersama'} onPress={() => onPick(ownerId)} accessibilityRole="button" accessibilityLabel={`${owner.name}, ${hidden ? copy.a11y.hiddenAmount : format(balance)}`} style={stacked
-              ? { minHeight: size.touch, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: space.x5, paddingVertical: space.x2, backgroundColor: wash }
-              : { flex: 1, minHeight: size.touch, gap: space.x1, paddingHorizontal: space.x2, paddingVertical: space.x3, backgroundColor: wash }}>
+          <PressScale key={ownerId ?? 'bersama'} onLayout={stacked ? undefined : (e) => check(i, 'col', e.nativeEvent.layout.width)} onPress={() => onPick(ownerId)} accessibilityRole="button" accessibilityLabel={`${owner.name}, ${hidden ? copy.a11y.hiddenAmount : format(balance)}`} style={[stacked
+              ? { minHeight: size.touch, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: space.x4, paddingVertical: space.x3 }
+              : { flex: 1, minHeight: size.touch, gap: space.x1, paddingHorizontal: space.x3, paddingVertical: space.x3 }, divider]}>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.x1 }}>
               <OwnerStamp owner={owner.key} initial={owner.initial} />
-              <Txt variant="caption" tone="ink2" numberOfLines={1}>{owner.name}</Txt>
+              <Txt variant="caption" tone="ink2" numberOfLines={1} style={{ flexShrink: 1, color: colors[ownerToken[owner.key]] }}>{owner.name}</Txt>
             </View>
-            <Money amount={balance} size="row" hidden={hidden} roll />
+            <View onLayout={stacked ? undefined : (e) => check(i, 'amount', e.nativeEvent.layout.width)} style={{ alignSelf: 'flex-start' }}>
+              <Money amount={balance} size="row" hidden={hidden} roll />
+            </View>
           </PressScale>
         );
       })}

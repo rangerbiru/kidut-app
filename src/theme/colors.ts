@@ -62,7 +62,7 @@ const ICON_HUE: Record<string, Hue> = {
   House: 'olive', Wrench: 'brown', Toolbox: 'brown', FirstAidKit: 'pink', Pill: 'pink',
   GraduationCap: 'blue', BookOpen: 'blue', Baby: 'pink', PawPrint: 'brown', Scissors: 'pink', Barbell: 'teal', Mosque: 'emerald',
   Popcorn: 'pink', TShirt: 'sky', HandHeart: 'emerald', Gift: 'pink', DotsThreeCircle: 'brown', Question: 'brown',
-  Briefcase: 'emerald', ChalkboardTeacher: 'teal', Confetti: 'amber', PiggyBank: 'pink',
+  Briefcase: 'emerald', ChalkboardTeacher: 'teal', Confetti: 'amber', PiggyBank: 'pink', Vault: 'teal', HandCoins: 'emerald',
   Money: 'emerald', DeviceMobile: 'blue', Bank: 'teal', Wallet: 'emerald',
 };
 export function hueOf(icon: string): Hue {

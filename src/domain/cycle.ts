@@ -30,3 +30,9 @@ export function cyclesBetween(from: LocalDate, to: LocalDate, startDay = 25): nu
 }
 
 export const inRange = (d: LocalDate, start: LocalDate, end: LocalDate): boolean => d >= start && d <= end;
+
+/** Posisi hari ini di siklus berjalan: hari ke-`day` dari `length` hari (untuk pita hari di Beranda). */
+export function cycleProgress(today: LocalDate, startDay = 25): { day: number; length: number } {
+  const c = cycleOf(today, startDay);
+  return { day: diffDays(c.start, today) + 1, length: diffDays(c.start, c.end) + 1 };
+}

@@ -12,7 +12,7 @@ const ITEMS: { icon: IconName; size: number; at: ViewStyle; turn: number; accent
   { icon: 'Money', size: 52, at: { right: 70, top: -10 }, turn: 16 },
   { icon: 'CreditCard', size: 34, at: { right: 90, top: 56 }, turn: -22 },
   { icon: 'Coins', size: 44, at: { right: 80, bottom: -2 }, turn: 8, accent: true },
-  { icon: 'PiggyBank', size: 42, at: { right: 4, bottom: -12 }, turn: 10 },
+  { icon: 'HandCoins', size: 44, at: { right: 4, bottom: -12 }, turn: 10 },
 ];
 
 export function BannerArt() {

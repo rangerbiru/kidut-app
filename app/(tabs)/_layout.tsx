@@ -6,7 +6,7 @@ const items: [TabItem, TabItem, TabItem, TabItem] = [
   { key: 'index', label: copy.tabs.home, icon: 'House' },
   { key: 'laporan', label: copy.tabs.report, icon: 'ChartBar' },
   { key: 'belanja', label: copy.tabs.shopping, icon: 'ListChecks' },
-  { key: 'tabungan', label: copy.tabs.savings, icon: 'PiggyBank' },
+  { key: 'tabungan', label: copy.tabs.savings, icon: 'Vault' },
 ];
 
 export default function TabsLayout() {

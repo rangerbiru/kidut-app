@@ -31,7 +31,7 @@ export function TabBar({ items, activeKey, onSelect, onAdd }: TabBarProps) {
         accessibilityState={{ selected: active }}
         style={{ flex: 1, minHeight: size.tabBar, alignItems: 'center', justifyContent: 'center', gap: space.x1 }}
       >
-        <View style={{ paddingHorizontal: space.x4, paddingVertical: space.x1, borderRadius: radius.full, backgroundColor: active ? colors.brandTint : 'transparent' }}>
+        <View collapsable={false} style={{ paddingHorizontal: space.x4, paddingVertical: space.x1, borderRadius: (iconSize.md + space.x1 * 2) / 2, overflow: 'hidden', backgroundColor: active ? colors.brandTint : 'transparent' }}>
           <Icon name={item.icon} size={iconSize.md} color={active ? colors.brand : colors.ink3} weight={active ? 'fill' : 'regular'} />
         </View>
         <Txt variant="micro" tone={active ? 'brand' : 'ink3'} numberOfLines={1} maxFontSizeMultiplier={1.15}>{item.label}</Txt>

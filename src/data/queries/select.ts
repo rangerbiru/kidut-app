@@ -16,7 +16,7 @@ export function ownerOf(data: Pick<Data, 'members'>, ownerMemberId: string | nul
 export const byId = <T extends { id: string }>(rows: T[]) => new Map(rows.map((r) => [r.id, r]));
 
 export function walletIcon(kind: Wallet['kind']): IconName {
-  return ({ tunai: 'Money', bank: 'Bank', ewallet: 'DeviceMobile', tabungan: 'PiggyBank' } as const)[kind];
+  return ({ tunai: 'Money', bank: 'Bank', ewallet: 'DeviceMobile', tabungan: 'Vault' } as const)[kind];
 }
 
 export const parseKeywords = (json: string | null): string[] => {

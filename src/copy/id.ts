@@ -34,7 +34,7 @@ export const copy = {
     divided: (n: number) => `Dibagi ${n} hari`, needsCheck: (n: number) => `Perlu dicek · ${n}`, nearLimit: 'Anggaran hampir habis',
     left: (amount: string) => `${amount} lagi`, over: (amount: string) => `lewat ${amount}`, seeAll: 'Lihat semua transaksi',
     empty: 'Belum ada catatan hari ini. Ketuk + untuk mencatat, atau tandai hari ini nihil.', markNihil: 'Tandai hari ini nihil',
-    nihilDone: 'Hari ini sudah ditandai nihil.', unmarkNihil: 'Batalkan tanda nihil', settings: 'Buka setelan', hide: 'Sembunyikan nominal', show: 'Tampilkan nominal',
+    nihilDone: 'Hari ini sudah ditandai nihil.', unmarkNihil: 'Batalkan tanda nihil', settings: 'Buka setelan', hello: (name: string) => `Halo, ${name}`, hide: 'Sembunyikan nominal', show: 'Tampilkan nominal',
     walletsOf: (name: string) => `Dompet ${name}`, moreDrafts: (n: number) => `Lihat ${n} draf lainnya`, ruleTag: 'rutin',
   },
   widget: {

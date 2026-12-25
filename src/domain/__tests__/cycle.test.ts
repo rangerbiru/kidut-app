@@ -1,4 +1,4 @@
-import { cycleOf, daysLeft, lastCycles, cycleRangeLabel, cyclesBetween, shiftCycle } from '../cycle';
+import { cycleOf, daysLeft, lastCycles, cycleRangeLabel, cyclesBetween, shiftCycle, cycleProgress } from '../cycle';
 
 describe('cycleOf', () => {
   it.each([
@@ -22,3 +22,15 @@ it('lastCycles terlama dulu, siklus berjalan terakhir', () => {
 it('cycleRangeLabel', () => expect(cycleRangeLabel(cycleOf('2027-01-01', 25))).toBe('25 Des – 24 Jan'));
 it('cyclesBetween inklusif', () => expect(cyclesBetween('2026-12-20', '2027-06-30', 25)).toBe(8));
 it('cyclesBetween minimal 1 bila sudah lewat', () => expect(cyclesBetween('2026-12-20', '2026-01-01', 25)).toBe(1));
+
+describe('cycleProgress', () => {
+  it('hari pertama siklus = hari ke-1 dari panjang siklus', () => {
+    expect(cycleProgress('2026-12-25', 25)).toEqual({ day: 1, length: 31 });
+  });
+  it('hari terakhir siklus = hari ke-length', () => {
+    expect(cycleProgress('2027-01-24', 25)).toEqual({ day: 31, length: 31 });
+  });
+  it('siklus Februari lebih pendek', () => {
+    expect(cycleProgress('2027-03-10', 25)).toEqual({ day: 14, length: 28 });
+  });
+});

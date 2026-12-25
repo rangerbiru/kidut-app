@@ -47,3 +47,12 @@
 ## 2026-12-25 — Latar banner bertema keuangan, tombol Setelan di semua tab (permintaan pemilik)
 - `BannerArt` kini memakai ikon Phosphor besar (dompet, uang kertas, kartu, koin lime, celengan) di sisi kanan banner, di luar jalur teks; garis-garis dihapus. Tetap satu keluarga dengan sistem ikon.
 - Tombol roda gigi Setelan (`SettingsButton`) ada di kepala Beranda, Laporan, Belanja, dan Tabungan.
+
+## 2026-12-25 — Pil tab membulat, ikon Tabungan tanpa celengan, Beranda disusun ulang (permintaan pemilik)
+- Pil latar tab aktif kini benar-benar membulat (sudut setengah tinggi pil, `overflow: hidden`). Sebelumnya tampil sebagai kotak bersudut tajam di HP.
+- Ikon Tabungan: celengan babi diganti brankas (`Vault`) di tab, keadaan kosong Tabungan, ikon dompet jenis tabungan, dan ikon bawaan target tabungan. Di banner diganti tangan berisi koin (`HandCoins`). Target lama yang sudah memilih `PiggyBank` tetap tampil apa adanya.
+- Beranda dibandingkan dengan rancangan pemilik (artifact design system + 05-SCREENS §4). Urutannya dikembalikan ke rancangan: kalimat "Aman dipakai", lalu saldo tiga pemilik berstempel, Perlu dicek, Anggaran hampir habis, buku kas Hari ini & Kemarin, "Lihat semua transaksi" rata kiri. Banner hijau dan warna tetap mengikuti permintaan pemilik sebelumnya.
+- Kepala: sapaan "Halo, <nama>" dengan siklus di bawahnya.
+- Banner: kartu mandiri `radius.xl` dengan pita hari siklus (satu ruas per hari; hari ini ruas panjang berwarna lime, terbaca dari bentuk, bukan warna saja). Fungsi murni `cycleProgress` di `src/domain/cycle.ts` + tes.
+- Saldo pemilik: kartu putih mengapung (`floating()`) yang menumpang di tepi bawah banner, nama berwarna pemiliknya. Tiga kolom bila nominal muat. Lebar nominal diukur, dan kartu otomatis menumpuk per baris bila tidak muat (huruf besar, layar sempit, saldo puluhan juta).
+- Keadaan kosong hari ini diberi ikon dalam lingkaran `brandTint`.

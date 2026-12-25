@@ -40,7 +40,7 @@ export default function Tabungan() {
         {warning && !hidden ? <Notice tone="warn" text={copy.savings.warning(format(warning.needed), format(warning.usual))} /> : null}
       </View>
 
-      {goals.length ? null : <EmptyState icon="PiggyBank" text={copy.savings.empty} actionLabel={copy.savings.create} onAction={() => setCreating(true)} primary />}
+      {goals.length ? null : <EmptyState icon="Vault" text={copy.savings.empty} actionLabel={copy.savings.create} onAction={() => setCreating(true)} primary />}
       <Paper style={{ marginTop: space.x4, display: goals.length ? 'flex' : 'none' }}>
         {goals.map(({ goal, plan }) => {
           const p = partsOf(goal.target_date);
